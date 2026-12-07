@@ -2,7 +2,7 @@
 
 A single-file web implementation of Ultimate Tic-Tac-Toe — the nested version of the classic game where you win small boards to claim squares on a larger meta-board.
 
-![Game screenshot](screenshot.png)
+![Game screenshot](screenshot.jpg)
 
 ## Play
 
