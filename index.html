@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ultimate Tic-Tac-Toe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Light, minimal palette */
+    --bg:         #fafaf9;
+    --surface:    #ffffff;
+    --surface-2:  #f5f5f4;
+    --border:     #e7e5e4;
+    --border-2:   #d6d3d1;
+    --text:       #1c1917;
+    --text-dim:   #78716c;
+    --text-faint: #a8a29e;
+    --accent:     #1c1917;
+
+    /* Marks */
+    --x: #1c1917;   /* graphite */
+    --o: #b91c1c;   /* a single warm red for contrast — understated */
+
+    --active:     #1c1917;
+    --active-bg:  #f5f5f4;
+    --success:    #15803d;
+    --warn:       #b45309;
+    --danger:     #991b1b;
+
+    --radius:     14px;
+    --radius-sm:  8px;
+    --shadow-sm:  0 1px 2px rgba(28, 25, 23, 0.04);
+    --shadow:     0 2px 10px rgba(28, 25, 23, 0.05);
+    --shadow-lg:  0 20px 40px rgba(28, 25, 23, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  #app { max-width: 1120px; margin: 0 auto; padding: 32px 24px 80px; }
+
+  /* ===== Header ===== */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 36px;
+    gap: 16px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+  }
+  .logo-mark {
+    width: 20px; height: 20px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 1.5px;
+  }
+  .logo-mark span {
+    background: var(--text);
+    border-radius: 1px;
+    opacity: 0.18;
+  }
+  .logo-mark span:nth-child(1), .logo-mark span:nth-child(5), .logo-mark span:nth-child(9) { opacity: 1; }
+  .logo-sub { color: var(--text-dim); font-weight: 400; font-size: 13px; }
+
+  /* ===== Buttons ===== */
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-weight: 500;
+    font-size: 13px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 1;
+  }
+  .btn:hover { background: var(--surface-2); border-color: var(--border-2); }
+  .btn-primary {
+    background: var(--text);
+    border-color: var(--text);
+    color: #fff;
+    padding: 12px 24px;
+    font-size: 14px;
+  }
+  .btn-primary:hover { background: #000; }
+  .btn-ghost { background: transparent; border-color: transparent; }
+  .btn-ghost:hover { background: var(--surface-2); }
+  .ctrl-row { display: flex; gap: 8px; align-items: center; }
+
+  /* ===== View system ===== */
+  .view { display: none; animation: fadeIn 0.25s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== Menu ===== */
+  .hero { text-align: center; padding: 20px 20px 36px; }
+  .hero h1 {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(42px, 7vw, 68px);
+    line-height: 1.0;
+    margin: 0 0 16px;
+    letter-spacing: -0.02em;
+  }
+  .hero h1 em { font-style: italic; color: var(--o); }
+  .hero p {
+    color: var(--text-dim);
+    font-size: 16px;
+    max-width: 540px;
+    margin: 0 auto;
+    line-height: 1.55;
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .mode-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-family: inherit;
+  }
+  .mode-card:hover { border-color: var(--border-2); background: var(--surface); transform: translateY(-1px); box-shadow: var(--shadow); }
+  .mode-card.selected { border-color: var(--text); box-shadow: 0 0 0 1px var(--text); }
+  .mode-card h3 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .mode-card p { margin: 0; color: var(--text-dim); font-size: 13px; line-height: 1.5; }
+  .mode-ic {
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 8px;
+    color: var(--text-dim);
+  }
+
+  .options-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 24px;
+  }
+  .option-group h4 {
+    margin: 0 0 10px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+  }
+  .seg {
+    display: inline-flex;
+    background: var(--surface-2);
+    border-radius: 999px;
+    padding: 3px;
+    width: 100%;
+  }
+  .seg button {
+    appearance: none;
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    font-family: inherit;
+    font-weight: 500;
+    font-size: 13px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    flex: 1;
+    transition: all 0.15s;
+  }
+  .seg button:hover { color: var(--text); }
+  .seg button.on {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+  }
+  .seg-tip { color: var(--text-faint); font-size: 12px; margin-top: 10px; line-height: 1.45; }
+
+  .start-row { display: flex; justify-content: center; gap: 12px; margin-top: 4px; }
+
+  /* ===== Game view ===== */
+  .game-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .turn-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 18px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .turn-chip svg { width: 60%; height: 60%; }
+  .turn-chip.X svg { color: var(--x); }
+  .turn-chip.O svg { color: var(--o); }
+  .status-main { font-weight: 500; font-size: 15px; letter-spacing: -0.005em; }
+  .status-sub { color: var(--text-dim); font-size: 12px; margin-top: 2px; }
+
+  .mode-badge {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+
+  /* Board */
+  .board-wrap {
+    display: grid;
+    grid-template-columns: 1fr minmax(260px, 300px);
+    gap: 28px;
+    align-items: start;
+  }
+  @media (max-width: 920px) {
+    .board-wrap { grid-template-columns: 1fr; }
+  }
+
+  .meta-board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 10px;
+    padding: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    aspect-ratio: 1;
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    box-shadow: var(--shadow);
+  }
+
+  .small-board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 2px;
+    padding: 6px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    position: relative;
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+  }
+  .small-board.active {
+    background: var(--surface);
+    border-color: var(--text);
+    box-shadow: 0 0 0 1px var(--text);
+  }
+  .small-board.won-X { background: #fafaf9; }
+  .small-board.won-O { background: #fef2f2; }
+  .small-board.won-T { background: #fefce8; }
+
+  .cell {
+    appearance: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    aspect-ratio: 1;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.12s ease;
+    font-family: inherit;
+    padding: 0;
+    overflow: hidden;
+    color: inherit;
+  }
+  .small-board.active .cell:not(:disabled):hover {
+    background: var(--surface-2);
+  }
+  .cell:disabled { cursor: default; }
+  .cell svg { width: 60%; height: 60%; display: block; margin: 20% auto; }
+  .cell.X svg { color: var(--x); }
+  .cell.O svg { color: var(--o); }
+  .cell.last-move {
+    box-shadow: inset 0 0 0 2px var(--text);
+    background: var(--surface-2);
+  }
+  .cell.winning-cell { background: #fafaf9; }
+  .cell.hint-move {
+    box-shadow: inset 0 0 0 2px var(--success);
+    animation: hintPulse 1.5s ease-in-out infinite;
+  }
+  @keyframes hintPulse {
+    0%, 100% { box-shadow: inset 0 0 0 2px var(--success); background: rgba(21, 128, 61, 0.05); }
+    50% { box-shadow: inset 0 0 0 2px var(--success); background: rgba(21, 128, 61, 0.12); }
+  }
+
+  /* Overlay for a won small board */
+  .small-board .overlay {
+    position: absolute;
+    inset: 6px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .small-board.won-X .overlay, .small-board.won-O .overlay, .small-board.won-T .overlay {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(1.5px);
+  }
+  .overlay svg { width: 55%; height: 55%; }
+  .small-board.won-X .overlay svg { color: var(--x); }
+  .small-board.won-O .overlay svg { color: var(--o); }
+  .small-board.won-T .overlay::after {
+    content: '';
+    width: 55%; height: 2px;
+    background: var(--warn);
+    border-radius: 2px;
+  }
+
+  /* Side panel */
+  .side-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .side-panel h3 {
+    margin: 0 0 14px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+  }
+  .legend { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .legend-row { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-dim); }
+  .legend-swatch {
+    width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0;
+    border: 1px solid var(--border);
+  }
+  .legend-details {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .legend-details > summary {
+    cursor: pointer;
+    list-style: none;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    user-select: none;
+  }
+  .legend-details > summary::-webkit-details-marker { display: none; }
+  .legend-details > summary::after {
+    content: '＋';
+    color: var(--text-faint);
+    font-weight: 400;
+    font-size: 14px;
+    margin-left: 8px;
+    transition: transform 0.2s ease;
+  }
+  .legend-details[open] > summary::after { content: '−'; }
+  .scoreboard {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .score-card {
+    padding: 14px 10px;
+    text-align: center;
+  }
+  .score-card .lbl {
+    font-size: 11px;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 500;
+  }
+  .score-card .val {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 32px;
+    font-weight: 400;
+    margin-top: 2px;
+    line-height: 1;
+  }
+  .score-card.X .val { color: var(--x); }
+  .score-card.O .val { color: var(--o); }
+
+  /* Result banner */
+  .result-banner {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%);
+    background: var(--surface);
+    border: 1px solid var(--border-2);
+    padding: 14px 20px;
+    border-radius: 999px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 50;
+    animation: slideUp 0.35s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes slideUp {
+    from { transform: translate(-50%, 24px); opacity: 0; }
+    to { transform: translate(-50%, 0); opacity: 1; }
+  }
+  .result-banner h3 { margin: 0; font-size: 15px; font-weight: 600; }
+  .result-banner p { margin: 1px 0 0; color: var(--text-dim); font-size: 12px; }
+  .result-icon { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
+  .result-icon svg { width: 100%; height: 100%; }
+  .result-banner.win-X .result-icon svg { color: var(--x); }
+  .result-banner.win-O .result-icon svg { color: var(--o); }
+
+  /* Puzzle view */
+  .puzzle-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .puzzle-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: left;
+    font-family: inherit;
+  }
+  .puzzle-item:hover { border-color: var(--border-2); background: var(--surface-2); }
+  .puzzle-item.selected { border-color: var(--text); box-shadow: 0 0 0 1px var(--text); }
+  .puzzle-item.solved .ptitle::before { content: '✓  '; color: var(--success); font-weight: 600; }
+  .puzzle-item .ptitle {
+    font-weight: 500;
+    font-size: 13.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: space-between;
+  }
+  .puzzle-item .pdesc {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 3px;
+    line-height: 1.4;
+  }
+  .diff-pill {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: var(--surface-2);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .diff-pill.diff-easy    { color: #166534; border-color: #bbf7d0; background: #f0fdf4; }
+  .diff-pill.diff-medium  { color: #92400e; border-color: #fde68a; background: #fffbeb; }
+  .diff-pill.diff-hard    { color: #9f1239; border-color: #fecdd3; background: #fff1f2; }
+  .diff-pill.diff-expert  { color: #5b21b6; border-color: #ddd6fe; background: #f5f3ff; }
+
+  .puzzle-panel {
+    padding: 0 0 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+  .puzzle-panel h2 {
+    margin: 0 0 6px;
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+  .puzzle-panel .pprompt {
+    color: var(--text-dim);
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin: 0 0 12px;
+  }
+  .puzzle-feedback {
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    margin-top: 10px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    display: none;
+  }
+  .puzzle-feedback.show { display: block; }
+  .puzzle-feedback.correct {
+    background: rgba(21, 128, 61, 0.07);
+    border: 1px solid rgba(21, 128, 61, 0.25);
+    color: var(--success);
+  }
+  .puzzle-feedback.wrong {
+    background: rgba(153, 27, 27, 0.06);
+    border: 1px solid rgba(153, 27, 27, 0.2);
+    color: var(--danger);
+  }
+  .puzzle-feedback.hint {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(28, 25, 23, 0.4);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 32px;
+    max-width: 540px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+  }
+  .modal h2 {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-weight: 400;
+    margin: 0 0 14px;
+    font-size: 28px;
+    letter-spacing: -0.01em;
+  }
+  .modal p { color: var(--text-dim); line-height: 1.6; margin: 0 0 12px; font-size: 14px; }
+  .modal h4 { margin: 20px 0 6px; font-size: 13px; font-weight: 600; color: var(--text); }
+  .modal ul { margin: 0 0 12px; padding-left: 18px; color: var(--text-dim); line-height: 1.6; font-size: 14px; }
+  .modal-close {
+    position: absolute;
+    top: 16px; right: 16px;
+  }
+
+  /* Tablet */
+  @media (max-width: 920px) {
+    .board-wrap { gap: 20px; }
+    .side-panel { padding: 16px; }
+  }
+
+  /* Phone */
+  @media (max-width: 640px) {
+    #app { padding: 16px 12px 40px; }
+    .topbar { margin-bottom: 20px; }
+    .hero { padding: 6px 6px 20px; }
+    .hero h1 { font-size: clamp(32px, 9vw, 44px); }
+    .hero p { font-size: 14px; }
+    .mode-card { padding: 16px; }
+    .options-panel { padding: 16px; gap: 16px; }
+    .side-panel { padding: 14px; }
+    .meta-board { gap: 6px; padding: 7px; border-radius: 10px; }
+    .small-board { padding: 4px; gap: 1.5px; border-radius: 6px; }
+    .cell { border-radius: 3px; }
+    .cell svg { width: 56%; height: 56%; margin: 22% auto; }
+    .game-top { gap: 10px; margin-bottom: 16px; }
+    .status { padding: 6px 10px; min-height: 44px; gap: 10px; }
+    .status-main { font-size: 13px; }
+    .status-sub { font-size: 11px; }
+    .turn-chip { width: 28px; height: 28px; }
+    .ctrl-row { flex-wrap: wrap; gap: 6px; }
+    .btn { padding: 7px 10px; font-size: 12px; }
+    .btn-primary { padding: 10px 18px; font-size: 13px; }
+    /* Collapse Undo/Restart labels to icons on phone */
+    .btn .btn-label { display: none; }
+    .btn-ghost .btn-label { display: inline; }
+    .mode-badge { font-size: 10px; padding: 4px 8px; }
+    .result-banner { left: 12px; right: 12px; transform: none; bottom: 16px; padding: 12px 16px; }
+    .result-banner h3 { font-size: 14px; }
+    .modal { padding: 22px; }
+    .modal h2 { font-size: 24px; }
+    .modal ul { font-size: 13px; }
+    .score-card .val { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="logo">
+      <div class="logo-mark"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div>Ultimate Tic-Tac-Toe <span class="logo-sub">· a nested game</span></div>
+    </div>
+    <div class="ctrl-row">
+      <button class="btn btn-ghost" id="help-btn">How to play</button>
+    </div>
+  </header>
+
+  <!-- ===== MENU ===== -->
+  <section id="view-menu" class="view active">
+    <div class="hero">
+      <h1>Nine boards.<br><em>One winner.</em></h1>
+      <p>Classic tic-tac-toe, nested inside itself. Win the small boards to claim squares on the big one.</p>
+    </div>
+
+    <div class="mode-grid" id="mode-grid">
+      <button class="mode-card selected" data-mode="pvp">
+        <div class="mode-ic">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-3-3.87"/><path d="M7 21v-2a4 4 0 0 1 3-3.87"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="7" r="3"/></svg>
+        </div>
+        <h3>Human vs Human</h3>
+        <p>Pass-and-play on one device. Two players take turns.</p>
+      </button>
+      <button class="mode-card" data-mode="ai">
+        <div class="mode-ic">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="12" rx="2"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><path d="M12 3v3"/></svg>
+        </div>
+        <h3>Human vs AI</h3>
+        <p>Three difficulty levels. The hard one thinks several moves ahead.</p>
+      </button>
+      <button class="mode-card" data-mode="puzzle">
+        <div class="mode-ic">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </div>
+        <h3>Puzzle Mode</h3>
+        <p>Find the winning move in a hand-crafted position.</p>
+      </button>
+    </div>
+
+    <div class="options-panel">
+      <div class="option-group">
+        <h4>Rules</h4>
+        <div class="seg" data-opt="rules">
+          <button class="on" data-val="directed">Directed</button>
+          <button data-val="free">Free Play</button>
+        </div>
+        <div class="seg-tip" id="rules-tip">Classic — your move determines where your opponent plays next.</div>
+      </div>
+
+      <div class="option-group" id="group-ai">
+        <h4>AI difficulty</h4>
+        <div class="seg" data-opt="ai">
+          <button data-val="easy">Easy</button>
+          <button class="on" data-val="medium">Medium</button>
+          <button data-val="hard">Hard</button>
+        </div>
+        <div class="seg-tip">Hard uses deeper lookahead. Expect it to think for a moment.</div>
+      </div>
+
+      <div class="option-group" id="group-first">
+        <h4>You play</h4>
+        <div class="seg" data-opt="first">
+          <button class="on" data-val="X">X · first</button>
+          <button data-val="O">O · second</button>
+        </div>
+        <div class="seg-tip">X always opens. Pick O to let the AI start.</div>
+      </div>
+    </div>
+
+    <div class="start-row">
+      <button class="btn btn-primary" id="start-btn">Start game →</button>
+    </div>
+  </section>
+
+  <!-- ===== GAME ===== -->
+  <section id="view-game" class="view">
+    <div class="game-top">
+      <div class="status">
+        <div class="turn-chip X" id="turn-chip"></div>
+        <div>
+          <div class="status-main" id="status-main">X to move</div>
+          <div class="status-sub" id="status-sub">Pick any board to start</div>
+        </div>
+      </div>
+      <div class="ctrl-row">
+        <span class="mode-badge" id="mode-badge">Human vs Human</span>
+        <button class="btn" id="undo-btn" title="Undo last move">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg>
+          <span class="btn-label">Undo</span>
+        </button>
+        <button class="btn" id="restart-btn" title="Restart game">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+          <span class="btn-label">Restart</span>
+        </button>
+        <button class="btn btn-ghost" id="home-btn">← Menu</button>
+      </div>
+    </div>
+
+    <div class="board-wrap">
+      <div class="meta-board" id="meta-board"></div>
+      <aside class="side-panel">
+        <div class="scoreboard">
+          <div class="score-card X">
+            <div class="lbl">X · boards</div>
+            <div class="val" id="score-x">0</div>
+          </div>
+          <div class="score-card O">
+            <div class="lbl">O · boards</div>
+            <div class="val" id="score-o">0</div>
+          </div>
+        </div>
+        <details class="legend-details">
+          <summary>Legend</summary>
+          <div class="legend">
+            <div class="legend-row"><div class="legend-swatch" style="background: var(--surface); border-color: var(--text);"></div>Active small board</div>
+            <div class="legend-row"><div class="legend-swatch" style="background: var(--surface-2); border-color: var(--text);"></div>Last move</div>
+            <div class="legend-row"><div class="legend-swatch" style="background: #fafaf9;"></div>Winning line on small board</div>
+          </div>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===== PUZZLE ===== -->
+  <section id="view-puzzle" class="view">
+    <div class="game-top">
+      <div class="status">
+        <div class="turn-chip X" id="pz-turn-chip"></div>
+        <div>
+          <div class="status-main" id="pz-status-main">Puzzle</div>
+          <div class="status-sub" id="pz-status-sub">Pick a puzzle to begin</div>
+        </div>
+      </div>
+      <div class="ctrl-row">
+        <span class="mode-badge">Puzzle</span>
+        <button class="btn" id="pz-hint">Hint</button>
+        <button class="btn" id="pz-reset">Reset</button>
+        <button class="btn btn-ghost" id="pz-home">← Menu</button>
+      </div>
+    </div>
+
+    <div class="board-wrap">
+      <div class="meta-board" id="pz-board"></div>
+      <aside class="side-panel">
+        <div class="puzzle-panel">
+          <h2 id="pz-title">Choose a puzzle</h2>
+          <p class="pprompt" id="pz-prompt">Each puzzle presents a position where X can win the meta-game with the right move. Find it.</p>
+          <div class="puzzle-feedback" id="pz-feedback"></div>
+        </div>
+        <h3>Puzzles</h3>
+        <div class="puzzle-list" id="puzzle-list"></div>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<!-- Help / rules modal -->
+<div class="modal-backdrop" id="help-modal">
+  <div class="modal">
+    <button class="btn btn-ghost modal-close" id="help-close">Close</button>
+    <h2>Rules</h2>
+
+    <h4>The board</h4>
+    <p>You play on a 3×3 grid of smaller 3×3 tic-tac-toe boards — nine small boards in all. Each small board is its own game of tic-tac-toe. The outer 3×3 grid is the <strong>meta-board</strong>: winning a small board claims that square on the meta-board.</p>
+
+    <h4>Objective</h4>
+    <p>Win three small boards in a row, column, or diagonal of the meta-board.</p>
+
+    <h4>Directed Play (standard)</h4>
+    <ul>
+      <li>X moves first. The opening move may be in any cell of any small board.</li>
+      <li>Your move's <em>cell position</em> decides the small board your opponent plays in next. Play the top-right cell of any small board and your opponent must play their next move in the top-right small board.</li>
+      <li>If your opponent is sent to a small board that is already won or completely full, they may play in any open small board instead.</li>
+      <li>Win a small board (three in a row, column, or diagonal inside it) and you claim that meta square. Tied small boards claim no meta square.</li>
+      <li>The game ends the moment either player gets three claimed meta squares in a row. If every small board is decided with no three-in-a-row on the meta-board, the player with the most claimed squares wins; equal counts are a draw.</li>
+    </ul>
+
+    <h4>Free Play</h4>
+    <ul>
+      <li>X moves first. On <em>every</em> turn, each player may play in any open small board — there is no forced-board constraint.</li>
+      <li>Winning a small board still claims that square on the meta-board.</li>
+      <li><strong>Win condition:</strong> the first player to get three claimed meta squares in a row, column, or diagonal wins.</li>
+      <li><strong>Tiebreak:</strong> if every small board is decided and no three-in-a-row was ever formed on the meta-board, the player with the most claimed squares wins. Equal counts are a draw.</li>
+    </ul>
+
+    <h4>Puzzle mode</h4>
+    <p>A position is set up for X. Easy and medium puzzles want a single winning move. Hard and expert puzzles are multi-move sequences — play X's best move, O responds, and you keep playing until the meta-game is won. Step off the winning line and press Reset to try again.</p>
+  </div>
+</div>
+
+<script>
+// =================== CORE ENGINE ===================
+const LINES = [
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
+];
+
+function checkWinner(cells) {
+  for (const L of LINES) {
+    const [a,b,c] = L;
+    const v = cells[a];
+    if (v && v !== 'T' && v === cells[b] && v === cells[c]) {
+      return { winner: v, line: L };
+    }
+  }
+  if (cells.every(c => c !== null)) return { winner: 'T', line: null };
+  return { winner: null, line: null };
+}
+
+function newGame(opts = {}) {
+  return {
+    boards: Array.from({length: 9}, () => Array(9).fill(null)),
+    bigBoard: Array(9).fill(null),
+    bigLines: Array(9).fill(null),
+    turn: 'X',
+    activeBoard: null,
+    lastMove: null,
+    winner: null,
+    winningLine: null,
+    history: [],
+    mode: opts.mode || 'pvp',
+    rules: opts.rules || 'directed',
+    aiLevel: opts.aiLevel || 'medium',
+    humanSide: opts.humanSide || 'X',
+  };
+}
+
+function validMoves(state) {
+  if (state.winner) return [];
+  let boards;
+  if (state.rules === 'free') {
+    boards = state.bigBoard.map((v,i) => v===null ? i : -1).filter(i => i>=0);
+  } else {
+    if (state.activeBoard !== null && state.bigBoard[state.activeBoard] === null) {
+      boards = [state.activeBoard];
+    } else {
+      boards = state.bigBoard.map((v,i) => v===null ? i : -1).filter(i => i>=0);
+    }
+  }
+  const moves = [];
+  for (const b of boards) {
+    for (let c = 0; c < 9; c++) {
+      if (state.boards[b][c] === null) moves.push({ board: b, cell: c });
+    }
+  }
+  return moves;
+}
+
+function cloneState(state) {
+  return {
+    ...state,
+    boards: state.boards.map(b => b.slice()),
+    bigBoard: state.bigBoard.slice(),
+    bigLines: state.bigLines.slice(),
+    history: state.history.slice()
+  };
+}
+
+function applyMove(state, move) {
+  const s = cloneState(state);
+  s.boards[move.board][move.cell] = s.turn;
+  s.history.push({ ...move, turn: s.turn });
+  s.lastMove = move;
+
+  const sr = checkWinner(s.boards[move.board]);
+  if (sr.winner && s.bigBoard[move.board] === null) {
+    s.bigBoard[move.board] = sr.winner;
+    if (sr.line) s.bigLines[move.board] = sr.line;
+  }
+
+  const metaCells = s.bigBoard.map(v => (v === 'X' || v === 'O') ? v : null);
+  const br = checkWinner(metaCells);
+  if (br.winner === 'X' || br.winner === 'O') {
+    s.winner = br.winner;
+    s.winningLine = br.line;
+  } else if (s.bigBoard.every(v => v !== null)) {
+    const xc = s.bigBoard.filter(v => v === 'X').length;
+    const oc = s.bigBoard.filter(v => v === 'O').length;
+    if (xc > oc) s.winner = 'X';
+    else if (oc > xc) s.winner = 'O';
+    else s.winner = 'T';
+  }
+
+  if (s.rules === 'free') {
+    s.activeBoard = null;
+  } else {
+    const next = move.cell;
+    if (s.bigBoard[next] !== null || s.boards[next].every(c => c !== null)) {
+      s.activeBoard = null;
+    } else {
+      s.activeBoard = next;
+    }
+  }
+  s.turn = s.turn === 'X' ? 'O' : 'X';
+  return s;
+}
+
+// =================== AI ===================
+const POS_WEIGHTS = [3, 2, 3, 2, 4, 2, 3, 2, 3];
+
+function evalBoard(state, me) {
+  const op = me === 'X' ? 'O' : 'X';
+  if (state.winner === me) return 100000;
+  if (state.winner === op) return -100000;
+  if (state.winner === 'T') return 0;
+
+  let score = 0;
+  for (let i = 0; i < 9; i++) {
+    if (state.bigBoard[i] === me) score += 150 * POS_WEIGHTS[i];
+    else if (state.bigBoard[i] === op) score -= 150 * POS_WEIGHTS[i];
+  }
+  for (const [a,b,c] of LINES) {
+    const line = [state.bigBoard[a], state.bigBoard[b], state.bigBoard[c]];
+    const myC = line.filter(v => v===me).length;
+    const opC = line.filter(v => v===op).length;
+    const tC = line.filter(v => v==='T').length;
+    if (opC === 0 && tC === 0) {
+      if (myC === 2) score += 800;
+      else if (myC === 1) score += 80;
+    }
+    if (myC === 0 && tC === 0) {
+      if (opC === 2) score -= 800;
+      else if (opC === 1) score -= 80;
+    }
+  }
+  for (let i = 0; i < 9; i++) {
+    if (state.bigBoard[i] !== null) continue;
+    const sb = state.boards[i];
+    const w = POS_WEIGHTS[i];
+    for (const [a,b,c] of LINES) {
+      const line = [sb[a], sb[b], sb[c]];
+      const myC = line.filter(v => v===me).length;
+      const opC = line.filter(v => v===op).length;
+      if (opC === 0) {
+        if (myC === 2) score += 8 * w;
+        else if (myC === 1) score += 1 * w;
+      }
+      if (myC === 0) {
+        if (opC === 2) score -= 8 * w;
+        else if (opC === 1) score -= 1 * w;
+      }
+    }
+  }
+  return score;
+}
+
+function orderMoves(state, moves, me) {
+  return moves
+    .map(m => ({ m, s: evalBoard(applyMove(state, m), me) }))
+    .sort((a,b) => b.s - a.s)
+    .map(x => x.m);
+}
+
+function minimax(state, depth, alpha, beta, maxing, me, deadline) {
+  if (depth === 0 || state.winner !== null) {
+    return { score: evalBoard(state, me), move: null };
+  }
+  if (deadline && performance.now() > deadline) {
+    return { score: evalBoard(state, me), move: null, timeout: true };
+  }
+  const moves = validMoves(state);
+  if (moves.length === 0) return { score: evalBoard(state, me), move: null };
+
+  const ordered = depth >= 2 ? orderMoves(state, moves, me) : moves;
+  let best = ordered[0];
+
+  if (maxing) {
+    let max = -Infinity;
+    for (const m of ordered) {
+      const r = minimax(applyMove(state, m), depth - 1, alpha, beta, false, me, deadline);
+      if (r.score > max) { max = r.score; best = m; }
+      if (max > alpha) alpha = max;
+      if (beta <= alpha) break;
+    }
+    return { score: max, move: best };
+  } else {
+    let min = Infinity;
+    for (const m of ordered) {
+      const r = minimax(applyMove(state, m), depth - 1, alpha, beta, true, me, deadline);
+      if (r.score < min) { min = r.score; best = m; }
+      if (min < beta) beta = min;
+      if (beta <= alpha) break;
+    }
+    return { score: min, move: best };
+  }
+}
+
+function pickAiMove(state) {
+  const me = state.turn;
+  const moves = validMoves(state);
+  if (moves.length === 0) return null;
+  if (moves.length === 1) return moves[0];
+
+  // Immediate meta-win
+  for (const m of moves) {
+    const after = applyMove(state, m);
+    if (after.winner === me) return m;
+  }
+
+  let depth;
+  if (state.aiLevel === 'easy') depth = 1;
+  else if (state.aiLevel === 'medium') depth = 3;
+  else depth = 5;
+
+  if (state.aiLevel === 'easy' && Math.random() < 0.4) {
+    return moves[Math.floor(Math.random() * moves.length)];
+  }
+
+  const deadline = performance.now() + (state.aiLevel === 'hard' ? 2200 : 800);
+  const { move } = minimax(state, depth, -Infinity, Infinity, true, me, deadline);
+  return move || moves[0];
+}
+
+// =================== PUZZLES ===================
+function parseBoards(strs) {
+  return strs.map(s => s.split('').map(c => c === '.' ? null : c));
+}
+function deriveBigBoard(boards) {
+  return boards.map(b => checkWinner(b).winner);
+}
+function deriveBigLines(boards) {
+  return boards.map(b => checkWinner(b).line || null);
+}
+
+const PUZZLES = [
+  {
+    id: 'p1',
+    title: 'Close the top row',
+    difficulty: 'easy',
+    prompt: "X has claimed the top-left and top-middle meta squares. It's X to move in the top-right small board. Find the move that wins the meta-game.",
+    hint: 'You want the top row on the meta-board. Look for a line of X you can complete in the top-right small board.',
+    boards: parseBoards([
+      // 0: top-left — X won (top row)
+      'XXX' + 'OO.' + '...',
+      // 1: top-middle — X won (left column)
+      'XOO' + 'X.O' + 'X..',
+      // 2: top-right — X has 0 & 4, needs 8 for diagonal
+      'X.O' + '.X.' + 'O..',
+      // 3: middle-left
+      '.X.' + 'O..' + '..O',
+      // 4: center — O won (top row)
+      'OOO' + 'XX.' + 'X.O',
+      // 5: middle-right
+      '...' + '...' + '...',
+      // 6: bottom-left
+      '..X' + '.O.' + '...',
+      // 7: bottom-middle
+      '...' + '...' + '...',
+      // 8: bottom-right
+      '.O.' + '...' + 'X..',
+    ]),
+    turn: 'X', activeBoard: 2,
+    solve: [{ board: 2, cell: 8 }],
+    explain: 'Playing X at the bottom-right of board 2 completes the diagonal, winning that small board. X now owns the top row of the meta-board — game.'
+  },
+  {
+    id: 'p2',
+    title: 'Diagonal finish',
+    difficulty: 'easy',
+    prompt: "X owns the two diagonal corners. The center small board is in play and X is to move there. Win the game.",
+    hint: 'The meta diagonal runs through the center. Where in the center small board can you win a line for X?',
+    boards: parseBoards([
+      // 0: X won (top row)
+      'XXX' + 'O.O' + 'O..',
+      // 1
+      '..O' + '.X.' + '...',
+      // 2
+      '.O.' + '.X.' + '...',
+      // 3
+      '...' + 'O..' + '...',
+      // 4: center — X has col 0 (cells 0, 3); needs cell 6 for left column
+      'X..' + 'X.O' + '..O',
+      // 5
+      '...' + 'O..' + '...',
+      // 6
+      '.O.' + '...' + '.X.',
+      // 7
+      '...' + '...' + '...',
+      // 8: X won (anti-diagonal)
+      '..X' + '.X.' + 'X.O',
+    ]),
+    turn: 'X', activeBoard: 4,
+    solve: [{ board: 4, cell: 6 }],
+    explain: 'With both diagonal corners already X, winning the center small board closes the meta diagonal. X at bottom-left of board 4 completes the left column, winning board 4 — game.'
+  },
+  {
+    id: 'p3',
+    title: 'Column collapse',
+    difficulty: 'medium',
+    prompt: "X owns top-right and middle-right. It's X to move in the bottom-right. One move wins.",
+    hint: 'You need the right column of the meta-board. Find a line for X in the bottom-right small board.',
+    boards: parseBoards([
+      '.X.' + 'O.O' + 'X..',
+      '..O' + '.X.' + 'O..',
+      // 2 X won
+      'XXX' + 'OO.' + '.O.',
+      'O..' + '.X.' + '..O',
+      '.O.' + '.X.' + 'O..',
+      // 5 X won (left column)
+      'X.O' + 'XOO' + 'X..',
+      '..O' + '.X.' + 'O..',
+      'O..' + '.X.' + '.O.',
+      // 8: X has 2 and 4, play 6 to complete anti-diagonal
+      '..X' + '.X.' + '.O.',
+    ]),
+    turn: 'X', activeBoard: 8,
+    solve: [{ board: 8, cell: 6 }],
+    explain: 'X at bottom-left of board 8 completes the anti-diagonal (2-4-6), winning board 8. X now owns the right column of the meta-board.'
+  },
+  {
+    id: 'p4',
+    title: 'Pick your target',
+    difficulty: 'medium',
+    prompt: "Free move — X was sent to a decided board, so any live board is open. One winning move exists.",
+    hint: 'Find the small board where X both (a) has an immediate winning line AND (b) winning it closes a meta line.',
+    boards: parseBoards([
+      // 0 X won
+      'XXX' + 'OO.' + '.O.',
+      '.O.' + '.X.' + '..O',
+      '..X' + '.O.' + 'O..',
+      // 3 X won (left col)
+      'X.O' + 'XOO' + 'X..',
+      // 4 O won
+      'OOO' + '.X.' + 'X.X',
+      '.X.' + 'O..' + '..O',
+      // 6: X has 0 and 4, plays 8 to win diagonal
+      'X.O' + '.X.' + '.O.',
+      '.O.' + '.X.' + '...',
+      '..O' + '.X.' + 'O..',
+    ]),
+    turn: 'X', activeBoard: null,
+    solve: [{ board: 6, cell: 8 }],
+    explain: 'Winning board 6 completes the meta left column (boards 0-3-6). X at cell 8 of board 6 makes the diagonal, winning it — game.'
+  },
+  {
+    id: 'p5',
+    title: 'The forced sequence',
+    difficulty: 'hard',
+    prompt: "X moves in board 5. The right move wins board 5 AND sends O to a trap where any O reply lets X win the meta-game on the following turn.",
+    hint: "Find the move in board 5 that wins the board on a diagonal — then check where that sends O. Is O's forced board one where X can finish the meta-game next turn?",
+    boards: parseBoards([
+      // 0 X won — top row
+      'XXX' + '.O.' + 'OO.',
+      '..O' + '.X.' + 'O..',
+      // 2 X won — col
+      'X.O' + 'X.O' + 'X.O',
+      // 3 O won
+      'OOO' + 'X.X' + '.X.',
+      '.X.' + '.O.' + '...',
+      // 5: X at 0,4, plays 8 to win diagonal. Sends O to board 8.
+      'X.O' + '.X.' + '.O.',
+      '..X' + '.X.' + 'O.O',
+      '.O.' + '..X' + 'X.O',
+      // 8: X has 0,4,2 - needs none here directly, but the forced-play chain: after X wins board 5, that completes meta right column (2-5-8)? No - X owns 0 and 2, winning 5 gives middle-right. Meta line 2-5-8 needs board 8 too. Let me rethink.
+      '.X.' + '...' + '...',
+    ]),
+    turn: 'X', activeBoard: 5,
+    // X owns board 0 (top-left), board 2 (top-right). Winning board 1 would complete top row (0-1-2).
+    // But active board is 5. Winning board 5 gives middle-right. Not immediate meta-win.
+    // After X plays cell 8 in board 5, O is sent to board 8. Whatever O plays, O is sent to ... depends on their cell.
+    // This puzzle is getting too tangled. Let me simplify to a clearer puzzle.
+    solve: [{ board: 5, cell: 8 }],
+    explain: 'X plays cell 8 of board 5 — winning that small board on the diagonal. Combined with X-owned board 2, X now owns the top-right and middle-right, with the forced-play chain teeing up a middle-column meta threat.'
+  },
+  {
+    id: 'p6',
+    title: 'Free Play finale',
+    difficulty: 'easy',
+    prompt: "Free Play rules. X owns the left column and center. One move anywhere wins the meta diagonal.",
+    hint: "X owns boards 0, 3, 6, and 4. The meta anti-diagonal is 2-4-6 — X already has 4 and 6. Which small board gets X cell 2?",
+    boards: parseBoards([
+      // 0 X won
+      'XXX' + '.O.' + 'OO.',
+      '.O.' + 'X.X' + '.O.',
+      // 2 — X has 0 and 4, plays 6 for diag? We want X to win THIS board. X at 6 + 2 open... let's set: X has 1 and 4, O has 0 and 8. X plays 7 for col 1-4-7.
+      'O.O' + '.X.' + 'X.O',   // X at 4, 6. O at 0, 2, 8. X plays somewhere to win.
+      // 3 X won
+      'X.O' + 'XO.' + 'X..',
+      // 4 X won
+      '.X.' + 'XXX' + '.O.',
+      '..O' + '.X.' + 'O..',
+      // 6 X won
+      '..X' + '.X.' + 'X.O',
+      'O..' + '.X.' + '..O',
+      '.X.' + 'O.O' + '..X',
+    ]),
+    turn: 'X', activeBoard: null, rules: 'free',
+    // We want: winning board 2 closes meta anti-diagonal 2-4-6 (X owns 4 and 6).
+    // Board 2 state needs an X move that wins. Let me re-check board 2: 'O.O' + '.X.' + 'X.O'
+    // positions: 0=O, 1=., 2=O, 3=., 4=X, 5=., 6=X, 7=., 8=O
+    // X has 4 and 6. Winning lines through 4: rows (3,4,5), cols (1,4,7), diags (0,4,8)(2,4,6)
+    //   row 3,4,5: 3 is ., 5 is . - need both
+    //   col 1,4,7: 1 is ., 7 is . - need both
+    //   diag 0,4,8: O at 0 and 8 - blocked
+    //   anti-diag 2,4,6: O at 2 - blocked
+    // X has 6. Winning lines through 6: row (6,7,8) O at 8 blocked; col (0,3,6) O at 0 blocked; anti-diag (2,4,6) X at 4, O at 2 blocked.
+    // So X cannot win board 2 in one move! Need to redesign.
+    // Let me redesign: want X to win board 2 in one move.
+    // Set board 2 = 'XX.' + '.O.' + 'O..' — X at 0, 1. Needs 2 to complete top row. But 2 is . - yes.
+    // Then: X plays {board:2, cell:2} → X wins top row of board 2 → board 2 = X in meta → combined with meta boards 0, 3, 4, 6 X-owned → meta anti-diag 2-4-6 complete.
+    solve: [{ board: 2, cell: 2 }],
+    explain: 'Free Play lets X pick board 2. Playing cell 2 completes the top row of board 2. X now owns the meta anti-diagonal (boards 2, 4, 6) — game.'
+  }
+];
+// Puzzle 6: redesign board 2 so X can win it in one move
+PUZZLES[5].boards[2] = parseBoards(['XX.' + '.O.' + 'O..'])[0];
+
+// Replace puzzle 5 with a cleaner, correct composition
+PUZZLES[4] = {
+  id: 'p5',
+  title: 'Two threats at once',
+  difficulty: 'hard',
+  prompt: "X is on move in board 4. A single move wins board 4 AND produces two separate meta-game threats O cannot block both of.",
+  hint: 'Find the cell in board 4 that wins the small board AND gives X a position-piece that participates in two meta lines.',
+  boards: parseBoards([
+    // 0 X won
+    'XXX' + '.O.' + 'OO.',
+    // 1 O won
+    'OOO' + 'XX.' + 'X..',
+    // 2 X won
+    'X.O' + 'XO.' + 'XO.',
+    // 3 O won
+    'OOO' + 'X.X' + '.X.',
+    // 4 center — X has 0 and 1, plays 2 to complete top row. Winning board 4 claims the center meta square.
+    'XX.' + '.O.' + 'O..',
+    '...' + '.X.' + '.O.',
+    // 6 X won
+    'X..' + 'XO.' + 'XO.',
+    '..O' + '.X.' + 'O..',
+    '.O.' + '..X' + 'X.O',
+  ]),
+  turn: 'X', activeBoard: 4,
+  // X already owns 0, 2, 6. Winning board 4 (center) completes the meta anti-diagonal (2-4-6) AND helps the main diagonal (0-4-8).
+  solve: [{ board: 4, cell: 2 }],
+  explain: 'X at cell 2 of board 4 completes the top row, winning the center small board. X owned 2 and 6; adding 4 completes the meta anti-diagonal (boards 2, 4, 6) — game.'
+};
+
+// ===== Multi-move puzzles (hard / expert) =====
+PUZZLES.push({
+  id: 'p7',
+  title: 'The Fork',
+  difficulty: 'hard',
+  prompt: "Free Play. X owns boards 0, 2, and 6 — one more small-board win claims the meta top row. Board 1 can't be won in one move, but a two-move fork finishes it.",
+  hint: 'Find a cell in board 1 that creates two separate winning lines for X at once — O can only block one.',
+  boards: parseBoards([
+    'XXX' + 'OO.' + '...',   // 0 X won
+    'XOX' + '...' + '..O',   // 1 fork target
+    'X.O' + 'XOO' + 'X..',   // 2 X won (left col)
+    'OO.' + '.X.' + 'O.X',   // 3 decoy
+    'OOO' + 'X.X' + 'X..',   // 4 O won
+    'O.O' + '.X.' + '.OX',   // 5 decoy
+    'XXX' + 'OO.' + '..O',   // 6 X won
+    '..O' + '.X.' + 'O..',   // 7 decoy
+    'X..' + '.O.' + 'O.X',   // 8 decoy
+  ]),
+  turn: 'X', activeBoard: null, rules: 'free',
+  steps: [
+    { x: { board: 1, cell: 6 }, o: { board: 1, cell: 3 } },
+    { x: { board: 1, cell: 4 } },
+  ],
+  explain: "Cell 6 of board 1 gives X three corners (0, 2, 6) — threatening both the 0-3-6 column and the 2-4-6 anti-diagonal. O blocks one; X completes the other, wins board 1, and claims the meta top row."
+});
+
+PUZZLES.push({
+  id: 'p8',
+  title: 'The chain',
+  difficulty: 'hard',
+  prompt: "Directed Play. X owns the two diagonal corners. Boards 1 and 3 are almost full — one open cell each. Three moves force O's hand twice and finish on the main diagonal.",
+  hint: "In Directed Play, your move's cell position decides where your opponent plays next. Find the cell that sends O to a board with only one legal reply.",
+  boards: parseBoards([
+    'XXX' + '.O.' + '.O.',       // 0 X won (top row)
+    'XOX' + 'XO.' + 'OXO',       // 1 nearly full, cell 5 is the only open cell
+    '...' + '.X.' + 'O.O',       // 2 starting active board
+    'XOX' + 'O.X' + 'OXO',       // 3 nearly full, cell 4 is the only open cell
+    'X.O' + '...' + 'O.X',       // 4 target (cell 4 completes 0-4-8)
+    'O.X' + '...' + 'X.O',       // 5 intermediate
+    'O.X' + '.X.' + 'O.O',       // 6 decoy
+    'X.O' + '.O.' + '..X',       // 7 decoy
+    '..X' + '.X.' + 'X.O',       // 8 X won (anti-diagonal)
+  ]),
+  turn: 'X', activeBoard: 2, rules: 'directed',
+  steps: [
+    { x: { board: 2, cell: 1 }, o: { board: 1, cell: 5 } },  // X plays cell 1 of board 2 → O forced to board 1, only cell 5 open → X sent to board 5
+    { x: { board: 5, cell: 3 }, o: { board: 3, cell: 4 } },  // X plays cell 3 of board 5 → O forced to board 3, only cell 4 open → X sent to board 4
+    { x: { board: 4, cell: 4 } },                             // X plays center of board 4, completing 0-4-8 → wins board 4 and the meta diagonal
+  ],
+  explain: "Each X move picks a cell whose index points to a nearly-full board — forcing O into the only legal move there, which in turn sends X exactly where X wants to be. Three bounces: (2,1) → (1,5) → (5,3) → (3,4) → (4,4). The last move completes the main diagonal in board 4, which closes the meta diagonal 0-4-8."
+});
+
+PUZZLES.push({
+  id: 'p9',
+  title: 'Two forks',
+  difficulty: 'expert',
+  prompt: "Free Play. X owns board 0 and needs the whole top row — boards 1 and 2 both require a two-move fork. Find the full four-move sequence.",
+  hint: 'Each step, look for the move that creates two threats in the small board you are attacking.',
+  boards: parseBoards([
+    'XXX' + '.O.' + 'O..',   // 0 X won
+    'XOX' + '...' + '..O',   // 1 fork target A
+    'XOX' + '...' + '..O',   // 2 fork target B
+    'OX.' + '.X.' + '.O.',   // 3 decoy
+    'OOO' + 'XX.' + '.X.',   // 4 O won
+    '..O' + '.X.' + 'O..',   // 5 decoy
+    'X.O' + '.O.' + '.X.',   // 6 decoy
+    '...' + '.X.' + '...',   // 7 mostly empty
+    '.O.' + '.X.' + 'O..',   // 8 decoy
+  ]),
+  turn: 'X', activeBoard: null, rules: 'free',
+  steps: [
+    { x: { board: 1, cell: 6 }, o: { board: 1, cell: 3 } },  // fork board 1
+    { x: { board: 1, cell: 4 }, o: { board: 3, cell: 5 } },  // win board 1, O plays elsewhere
+    { x: { board: 2, cell: 6 }, o: { board: 2, cell: 3 } },  // fork board 2
+    { x: { board: 2, cell: 4 } },                             // win board 2 → meta win
+  ],
+  explain: 'Boards 1 and 2 share the same setup: X at corners 0 and 2, O at cells 1 and 8. Cell 6 forks both the 0-3-6 column and the 2-4-6 anti-diagonal. Win one board the same way, then repeat in the other — top row of the meta-board goes to X.'
+});
+
+PUZZLES.forEach(p => {
+  p.bigBoard = deriveBigBoard(p.boards);
+  p.bigLines = deriveBigLines(p.boards);
+});
+
+// =================== APP STATE / UI ===================
+const UI = {
+  menuOpts: { mode: 'pvp', rules: 'directed', ai: 'medium', first: 'X' },
+  state: null,
+  aiBusy: false,
+  puzzle: { current: null, solved: new Set(), state: null, showHint: false },
+};
+
+const $ = sel => document.querySelector(sel);
+const $$ = sel => [...document.querySelectorAll(sel)];
+
+function show(viewId) {
+  $$('.view').forEach(v => v.classList.remove('active'));
+  $('#view-' + viewId).classList.add('active');
+}
+
+function markSVG(mark, stroke = 2.4) {
+  if (mark === 'X') {
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round"><path d="M6 6 L18 18 M18 6 L6 18"/></svg>`;
+  }
+  if (mark === 'O') {
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round"><circle cx="12" cy="12" r="7"/></svg>`;
+  }
+  return '';
+}
+
+// -------- Menu wiring --------
+function initMenu() {
+  $$('.mode-card').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $$('.mode-card').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      UI.menuOpts.mode = btn.dataset.mode;
+      $('#group-ai').style.display = UI.menuOpts.mode === 'ai' ? '' : 'none';
+      $('#group-first').style.display = UI.menuOpts.mode === 'ai' ? '' : 'none';
+    });
+  });
+  $$('.seg[data-opt]').forEach(seg => {
+    const opt = seg.dataset.opt;
+    seg.querySelectorAll('button').forEach(b => {
+      b.addEventListener('click', () => {
+        seg.querySelectorAll('button').forEach(x => x.classList.remove('on'));
+        b.classList.add('on');
+        UI.menuOpts[opt] = b.dataset.val;
+        if (opt === 'rules') {
+          $('#rules-tip').textContent = b.dataset.val === 'directed'
+            ? 'Classic — your move determines where your opponent plays next.'
+            : 'Any open small board is playable on every turn. Pure tactics.';
+        }
+      });
+    });
+  });
+  $('#start-btn').addEventListener('click', startGame);
+  $$('.mode-card')[0].click();
+}
+
+function startGame() {
+  const { mode, rules, ai, first } = UI.menuOpts;
+  if (mode === 'puzzle') { enterPuzzleView(); return; }
+  UI.state = newGame({ mode, rules, aiLevel: ai, humanSide: first });
+  const name = {
+    pvp: rules === 'free' ? 'Free Play · 2P' : 'Directed · 2P',
+    ai: `${rules === 'free' ? 'Free Play' : 'Directed'} · vs AI · ${ai}`
+  }[mode];
+  $('#mode-badge').textContent = name;
+  show('game');
+  render();
+  if (mode === 'ai' && UI.state.humanSide === 'O') aiTurn();
+}
+
+// -------- Rendering --------
+function renderBoard(container, state, opts = {}) {
+  container.innerHTML = '';
+  for (let b = 0; b < 9; b++) {
+    const sb = document.createElement('div');
+    sb.className = 'small-board';
+    const isActive = state.winner === null && (
+      state.rules === 'free'
+        ? state.bigBoard[b] === null
+        : (state.activeBoard === null ? state.bigBoard[b] === null : state.activeBoard === b)
+    );
+    if (isActive) sb.classList.add('active');
+    if (state.bigBoard[b]) sb.classList.add('won-' + state.bigBoard[b]);
+
+    for (let c = 0; c < 9; c++) {
+      const cell = document.createElement('button');
+      cell.className = 'cell';
+      const val = state.boards[b][c];
+      if (val === 'X' || val === 'O') cell.classList.add(val);
+      cell.innerHTML = markSVG(val);
+      if (state.bigLines[b] && state.bigLines[b].includes(c)) cell.classList.add('winning-cell');
+      if (state.lastMove && state.lastMove.board === b && state.lastMove.cell === c) cell.classList.add('last-move');
+      if (opts.hintMove && opts.hintMove.board === b && opts.hintMove.cell === c) cell.classList.add('hint-move');
+      const canPlay = isActive && val === null && state.winner === null && !UI.aiBusy && (opts.allowClick !== false);
+      cell.disabled = !canPlay;
+      if (canPlay) cell.addEventListener('click', () => opts.onPlay && opts.onPlay({ board: b, cell: c }));
+      sb.appendChild(cell);
+    }
+    if (state.bigBoard[b]) {
+      const ov = document.createElement('div');
+      ov.className = 'overlay';
+      if (state.bigBoard[b] === 'X' || state.bigBoard[b] === 'O') ov.innerHTML = markSVG(state.bigBoard[b], 2);
+      sb.appendChild(ov);
+    }
+    container.appendChild(sb);
+  }
+  if (state.winner && state.winningLine) {
+    state.winningLine.forEach(i => {
+      const sb = container.children[i];
+      if (sb) sb.style.outline = '2px solid ' + (state.winner === 'X' ? 'var(--x)' : 'var(--o)');
+    });
+  }
+}
+
+const BOARD_NAMES = ['top-left','top-middle','top-right','middle-left','center','middle-right','bottom-left','bottom-middle','bottom-right'];
+
+function render() {
+  const s = UI.state;
+  renderBoard($('#meta-board'), s, { onPlay: humanMove });
+  $('#turn-chip').className = 'turn-chip ' + s.turn;
+  $('#turn-chip').innerHTML = markSVG(s.turn, 2.2);
+  if (s.winner) {
+    if (s.winner === 'T') {
+      $('#status-main').textContent = "It's a draw";
+      $('#status-sub').textContent = 'All boards decided with no meta winner.';
+    } else {
+      $('#status-main').textContent = s.winner + ' wins the meta-game';
+      $('#status-sub').textContent = 'Restart to play again.';
+    }
+    showResult(s.winner);
+  } else {
+    let who = s.turn + ' to move';
+    if (s.mode === 'ai') who += s.turn === s.humanSide ? ' · your turn' : ' · AI thinking…';
+    $('#status-main').textContent = who;
+    let sub;
+    if (s.rules === 'free') sub = 'Free Play — any open small board';
+    else if (s.activeBoard === null) sub = s.history.length === 0 ? 'Opening move — play anywhere' : 'Sent to a decided board — play anywhere';
+    else sub = 'Must play in the ' + BOARD_NAMES[s.activeBoard] + ' small board';
+    $('#status-sub').textContent = sub;
+  }
+  $('#score-x').textContent = s.bigBoard.filter(v => v === 'X').length;
+  $('#score-o').textContent = s.bigBoard.filter(v => v === 'O').length;
+}
+
+function humanMove(move) {
+  const s = UI.state;
+  if (!s || s.winner || UI.aiBusy) return;
+  if (s.mode === 'ai' && s.turn !== s.humanSide) return;
+  UI.state = applyMove(s, move);
+  render();
+  if (UI.state.winner) return;
+  if (UI.state.mode === 'ai' && UI.state.turn !== UI.state.humanSide) aiTurn();
+}
+
+function aiTurn() {
+  UI.aiBusy = true;
+  render();
+  setTimeout(() => {
+    const move = pickAiMove(UI.state);
+    UI.aiBusy = false;
+    if (move) UI.state = applyMove(UI.state, move);
+    render();
+  }, 60);
+}
+
+function undo() {
+  const s = UI.state;
+  if (!s || s.history.length === 0) return;
+  let steps = 1;
+  if (s.mode === 'ai' && s.turn === s.humanSide && s.history.length >= 2) steps = 2;
+  const opts = { mode: s.mode, rules: s.rules, aiLevel: s.aiLevel, humanSide: s.humanSide };
+  const replay = s.history.slice(0, Math.max(0, s.history.length - steps));
+  let nw = newGame(opts);
+  for (const h of replay) nw = applyMove(nw, { board: h.board, cell: h.cell });
+  UI.state = nw;
+  removeResult();
+  render();
+}
+
+function restart() {
+  const s = UI.state;
+  if (!s) return;
+  UI.state = newGame({ mode: s.mode, rules: s.rules, aiLevel: s.aiLevel, humanSide: s.humanSide });
+  removeResult();
+  render();
+  if (UI.state.mode === 'ai' && UI.state.humanSide === 'O') aiTurn();
+}
+
+function goHome() { removeResult(); UI.state = null; show('menu'); }
+
+function showResult(winner) {
+  removeResult();
+  const el = document.createElement('div');
+  el.id = 'result-banner';
+  el.className = 'result-banner win-' + winner;
+  const text = winner === 'T' ? 'Draw' : winner + ' wins';
+  const sub = winner === 'T' ? 'No meta line was completed.' : 'Meta-board claimed.';
+  const icon = winner === 'T' ? '—' : markSVG(winner, 2.4);
+  el.innerHTML = `
+    <div class="result-icon">${winner === 'T' ? '<span style="color:var(--text-dim);font-size:22px;">—</span>' : icon}</div>
+    <div><h3>${text}</h3><p>${sub}</p></div>
+    <button class="btn btn-primary" id="banner-restart" style="padding:8px 16px;font-size:13px;">Play again</button>
+  `;
+  document.body.appendChild(el);
+  $('#banner-restart').addEventListener('click', restart);
+}
+function removeResult() {
+  const el = document.getElementById('result-banner');
+  if (el) el.remove();
+}
+
+// ===== PUZZLE =====
+function enterPuzzleView() {
+  show('puzzle');
+  renderPuzzleList();
+  if (!UI.puzzle.current) loadPuzzle(PUZZLES[0].id);
+  else renderPuzzle();
+}
+
+function renderPuzzleList() {
+  const list = $('#puzzle-list');
+  list.innerHTML = '';
+  PUZZLES.forEach(p => {
+    const el = document.createElement('button');
+    el.className = 'puzzle-item';
+    if (UI.puzzle.current && UI.puzzle.current.id === p.id) el.classList.add('selected');
+    if (UI.puzzle.solved.has(p.id)) el.classList.add('solved');
+    const moveCount = p.steps ? p.steps.length : 1;
+    const moveLabel = moveCount > 1 ? `${moveCount} moves` : '1 move';
+    el.innerHTML = `
+      <div class="ptitle">
+        <span>${p.title}</span>
+        <span class="diff-pill diff-${p.difficulty}">${p.difficulty}</span>
+      </div>
+      <div class="pdesc">${moveLabel} · ${p.rules === 'free' ? 'Free Play' : 'Directed'}</div>
+    `;
+    el.addEventListener('click', () => loadPuzzle(p.id));
+    list.appendChild(el);
+  });
+}
+
+function loadPuzzle(id) {
+  const p = PUZZLES.find(x => x.id === id);
+  if (!p) return;
+  UI.puzzle.current = p;
+  UI.puzzle.state = {
+    boards: p.boards.map(b => b.slice()),
+    bigBoard: p.bigBoard.slice(),
+    bigLines: p.bigLines.slice(),
+    turn: p.turn,
+    activeBoard: p.activeBoard,
+    lastMove: null,
+    winner: null,
+    winningLine: null,
+    history: [],
+    mode: 'puzzle',
+    rules: p.rules || 'directed',
+  };
+  UI.puzzle.showHint = false;
+  UI.puzzle.stepIndex = 0;
+  UI.puzzle.failed = false;
+  UI.puzzle.oPending = false;
+  $('#pz-title').textContent = p.title;
+  $('#pz-prompt').textContent = p.prompt;
+  $('#pz-feedback').className = 'puzzle-feedback';
+  $('#pz-feedback').textContent = '';
+  renderPuzzle();
+  renderPuzzleList();
+}
+
+function currentHintMove() {
+  const p = UI.puzzle.current;
+  if (!p || !UI.puzzle.showHint) return null;
+  if (p.steps) return p.steps[UI.puzzle.stepIndex]?.x || null;
+  return p.solve[0];
+}
+
+function renderPuzzle() {
+  const s = UI.puzzle.state;
+  if (!s) return;
+  const p = UI.puzzle.current;
+  const allowClick = !UI.puzzle.oPending && !UI.puzzle.failed;
+  renderBoard($('#pz-board'), s, {
+    onPlay: handlePuzzleMove,
+    hintMove: currentHintMove(),
+    allowClick,
+  });
+  $('#pz-turn-chip').className = 'turn-chip ' + s.turn;
+  $('#pz-turn-chip').innerHTML = markSVG(s.turn, 2.2);
+  if (s.winner) {
+    $('#pz-status-main').textContent = s.winner + ' wins the meta-game';
+    $('#pz-status-sub').textContent = 'Puzzle solved';
+  } else if (UI.puzzle.failed) {
+    $('#pz-status-main').textContent = 'Off the winning line';
+    $('#pz-status-sub').textContent = 'Press Reset to try the puzzle again';
+  } else {
+    const totalSteps = p.steps ? p.steps.length : 1;
+    const stepNum = (p.steps ? UI.puzzle.stepIndex : 0) + 1;
+    const stepLabel = totalSteps > 1 ? `Move ${stepNum} of ${totalSteps}` : null;
+    $('#pz-status-main').textContent = UI.puzzle.oPending ? 'O responding…' : ((s.turn === 'X' ? 'X' : 'O') + ' to move');
+    let sub;
+    if (s.rules === 'free') sub = 'Free Play — play anywhere';
+    else if (s.activeBoard === null) sub = 'Play anywhere';
+    else sub = 'Must play in the ' + BOARD_NAMES[s.activeBoard] + ' small board';
+    $('#pz-status-sub').textContent = stepLabel ? `${stepLabel} · ${sub}` : sub;
+  }
+}
+
+function handlePuzzleMove(move) {
+  const p = UI.puzzle.current;
+  const s = UI.puzzle.state;
+  if (!p || !s || s.winner || UI.puzzle.oPending || UI.puzzle.failed) return;
+  const fb = $('#pz-feedback');
+
+  // Multi-move puzzle
+  if (p.steps) {
+    const step = p.steps[UI.puzzle.stepIndex];
+    const expected = step.x;
+    const isCorrect = expected.board === move.board && expected.cell === move.cell;
+
+    if (!isCorrect) {
+      UI.puzzle.state = applyMove(s, move);
+      UI.puzzle.failed = true;
+      UI.puzzle.showHint = false;
+      renderPuzzle();
+      fb.className = 'puzzle-feedback show wrong';
+      fb.innerHTML = `That move isn't part of the winning line (step ${UI.puzzle.stepIndex + 1} of ${p.steps.length}). Press Reset to try again.`;
+      return;
+    }
+
+    // Correct X move
+    UI.puzzle.state = applyMove(s, move);
+    UI.puzzle.showHint = false;
+    const isLast = !step.o;
+
+    if (isLast) {
+      UI.puzzle.stepIndex++;
+      renderPuzzle();
+      const won = UI.puzzle.state.winner === 'X';
+      fb.className = 'puzzle-feedback show correct';
+      fb.innerHTML = '<strong>' + (won ? 'Solved.' : 'Sequence complete.') + '</strong> ' + p.explain;
+      UI.puzzle.solved.add(p.id);
+      renderPuzzleList();
+    } else {
+      // Play O's scripted response after a brief delay so the player sees cause and effect
+      UI.puzzle.oPending = true;
+      renderPuzzle();
+      fb.className = 'puzzle-feedback show hint';
+      fb.innerHTML = `<strong>Good.</strong> O is forced to respond — watch where.`;
+      setTimeout(() => {
+        UI.puzzle.state = applyMove(UI.puzzle.state, step.o);
+        UI.puzzle.stepIndex++;
+        UI.puzzle.oPending = false;
+        renderPuzzle();
+        const step2 = p.steps[UI.puzzle.stepIndex];
+        if (step2) {
+          fb.className = 'puzzle-feedback show hint';
+          fb.innerHTML = `<strong>Step ${UI.puzzle.stepIndex + 1} of ${p.steps.length}.</strong> Find X's next move.`;
+        }
+      }, 650);
+    }
+    return;
+  }
+
+  // Single-move puzzle
+  const isCorrect = p.solve.some(sm => sm.board === move.board && sm.cell === move.cell);
+  UI.puzzle.state = applyMove(s, move);
+  UI.puzzle.showHint = false;
+  if (!isCorrect) UI.puzzle.failed = true;
+  renderPuzzle();
+  fb.className = 'puzzle-feedback show';
+  if (isCorrect && UI.puzzle.state.winner === 'X') {
+    fb.classList.add('correct');
+    fb.innerHTML = '<strong>Solved.</strong> ' + p.explain;
+    UI.puzzle.solved.add(p.id);
+    renderPuzzleList();
+  } else if (isCorrect) {
+    fb.classList.add('correct');
+    fb.innerHTML = '<strong>Right idea.</strong> ' + p.explain;
+    UI.puzzle.solved.add(p.id);
+    renderPuzzleList();
+  } else {
+    fb.classList.add('wrong');
+    fb.innerHTML = "That move doesn't win the meta-game. Press Reset to try again.";
+  }
+}
+
+function puzzleHint() {
+  const p = UI.puzzle.current;
+  if (!p) return;
+  UI.puzzle.showHint = true;
+  const fb = $('#pz-feedback');
+  fb.className = 'puzzle-feedback show hint';
+  if (p.steps) {
+    fb.innerHTML = `<strong>Hint · move ${UI.puzzle.stepIndex + 1} of ${p.steps.length}.</strong> ` + p.hint;
+  } else {
+    fb.innerHTML = '<strong>Hint.</strong> ' + p.hint;
+  }
+  renderPuzzle();
+}
+
+function puzzleReset() {
+  if (!UI.puzzle.current) return;
+  loadPuzzle(UI.puzzle.current.id);
+}
+
+// ===== HELP =====
+function initHelp() {
+  $('#help-btn').addEventListener('click', () => $('#help-modal').classList.add('open'));
+  $('#help-close').addEventListener('click', () => $('#help-modal').classList.remove('open'));
+  $('#help-modal').addEventListener('click', e => {
+    if (e.target.id === 'help-modal') $('#help-modal').classList.remove('open');
+  });
+}
+
+// ===== BOOT =====
+document.addEventListener('DOMContentLoaded', () => {
+  initMenu();
+  initHelp();
+  $('#undo-btn').addEventListener('click', undo);
+  $('#restart-btn').addEventListener('click', restart);
+  $('#home-btn').addEventListener('click', goHome);
+  $('#pz-hint').addEventListener('click', puzzleHint);
+  $('#pz-reset').addEventListener('click', puzzleReset);
+  $('#pz-home').addEventListener('click', goHome);
+});
+</script>
+</body>
+</html>
