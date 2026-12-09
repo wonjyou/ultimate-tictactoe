@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T00:00:00Z",
+  "title": "Design System: Ultimate Tic-Tac-Toe",
+  "extensions": {
+    "colorMeta": {
+      "white-ground":       { "role": "neutral",   "displayName": "White Ground",        "canonical": "#ffffff", "tonalRamp": ["#0f172a", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0", "#ffffff"] },
+      "slate-ink":          { "role": "secondary", "displayName": "Slate Ink",           "canonical": "#0f172a", "tonalRamp": ["#020617", "#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1"] },
+      "slate-body":         { "role": "neutral",   "displayName": "Body Slate",          "canonical": "#334155", "tonalRamp": ["#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0"] },
+      "slate-secondary":    { "role": "neutral",   "displayName": "Secondary Slate",     "canonical": "#475569", "tonalRamp": ["#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0"] },
+      "slate-muted":        { "role": "neutral",   "displayName": "Muted Slate",         "canonical": "#64748b", "tonalRamp": ["#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#f1f5f9"] },
+      "slate-faint":        { "role": "neutral",   "displayName": "Faint Slate",         "canonical": "#94a3b8", "tonalRamp": ["#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0", "#f8fafc"] },
+      "hairline-strong":    { "role": "neutral",   "displayName": "Strong Hairline",     "canonical": "#cbd5e1", "tonalRamp": ["#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0", "#f1f5f9", "#f8fafc"] },
+      "hairline":           { "role": "neutral",   "displayName": "Hairline",            "canonical": "#e2e8f0", "tonalRamp": ["#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0", "#f1f5f9", "#f8fafc"] },
+      "slate-surface":      { "role": "neutral",   "displayName": "Slate Surface",       "canonical": "#f1f5f9", "tonalRamp": ["#475569", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0", "#f1f5f9", "#f8fafc", "#ffffff"] },
+      "slate-surface-soft": { "role": "neutral",   "displayName": "Soft Slate Surface",  "canonical": "#f8fafc", "tonalRamp": ["#475569", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0", "#f1f5f9", "#f8fafc", "#ffffff"] },
+      "ui-blue":            { "role": "primary",   "displayName": "Interface Blue",      "canonical": "#2563eb", "tonalRamp": ["#1e3a8a", "#1e40af", "#1d4ed8", "#2563eb", "#3b82f6", "#93c5fd", "#dbeafe", "#eff6ff"] },
+      "ui-blue-deep":       { "role": "primary",   "displayName": "Deep Interface Blue", "canonical": "#1d4ed8", "tonalRamp": ["#1e3a8a", "#1e40af", "#1d4ed8", "#2563eb", "#3b82f6", "#93c5fd", "#dbeafe", "#eff6ff"] },
+      "ui-blue-press":      { "role": "primary",   "displayName": "Pressed Blue",        "canonical": "#1e40af", "tonalRamp": ["#1e3a8a", "#1e40af", "#1d4ed8", "#2563eb", "#3b82f6", "#93c5fd", "#dbeafe", "#eff6ff"] },
+      "ui-blue-tint":       { "role": "primary",   "displayName": "Blue Wash",           "canonical": "#eff6ff", "tonalRamp": ["#1e3a8a", "#1e40af", "#1d4ed8", "#2563eb", "#3b82f6", "#93c5fd", "#dbeafe", "#eff6ff"] },
+      "o-red":              { "role": "secondary", "displayName": "Signal Red",          "canonical": "#dc2626", "tonalRamp": ["#7f1d1d", "#991b1b", "#b91c1c", "#dc2626", "#ef4444", "#fca5a5", "#fecaca", "#fef2f2"] },
+      "o-tint":             { "role": "secondary", "displayName": "Red Wash",            "canonical": "#fef2f2", "tonalRamp": ["#7f1d1d", "#991b1b", "#b91c1c", "#dc2626", "#ef4444", "#fca5a5", "#fecaca", "#fef2f2"] },
+      "success-green":      { "role": "status",    "displayName": "Success Green",       "canonical": "#15803d", "tonalRamp": ["#14532d", "#166534", "#15803d", "#16a34a", "#22c55e", "#86efac", "#bbf7d0", "#f0fdf4"] },
+      "success-text":       { "role": "status",    "displayName": "Success Text",        "canonical": "#166534", "tonalRamp": ["#14532d", "#166534", "#15803d", "#16a34a", "#22c55e", "#86efac", "#bbf7d0", "#f0fdf4"] },
+      "success-line":       { "role": "status",    "displayName": "Success Line",        "canonical": "#bbf7d0", "tonalRamp": ["#14532d", "#166534", "#15803d", "#16a34a", "#22c55e", "#86efac", "#bbf7d0", "#f0fdf4"] },
+      "success-fill":       { "role": "status",    "displayName": "Success Fill",        "canonical": "#f0fdf4", "tonalRamp": ["#14532d", "#166534", "#15803d", "#16a34a", "#22c55e", "#86efac", "#bbf7d0", "#f0fdf4"] },
+      "danger-red":         { "role": "status",    "displayName": "Danger Red",          "canonical": "#b91c1c", "tonalRamp": ["#7f1d1d", "#991b1b", "#b91c1c", "#dc2626", "#ef4444", "#fca5a5", "#fecaca", "#fef2f2"] },
+      "danger-line":        { "role": "status",    "displayName": "Danger Line",         "canonical": "#fecaca", "tonalRamp": ["#7f1d1d", "#991b1b", "#b91c1c", "#dc2626", "#ef4444", "#fca5a5", "#fecaca", "#fef2f2"] }
+    },
+    "typographyMeta": {
+      "display":  { "displayName": "Display",       "purpose": "The menu title only. 26px on phones." },
+      "headline": { "displayName": "Headline",      "purpose": "The turn line in the status card. 20px on phones." },
+      "title-lg": { "displayName": "Title Large",   "purpose": "The rules dialog heading." },
+      "title":    { "displayName": "Title",         "purpose": "The puzzle name in the puzzle panel." },
+      "title-sm": { "displayName": "Title Small",   "purpose": "Brand name in the top bar and menu option names." },
+      "body":     { "displayName": "Body",          "purpose": "Default text. Rules prose uses 1.6 line height." },
+      "label":    { "displayName": "Label",         "purpose": "Card titles and option-group names, sentence case." },
+      "caption":  { "displayName": "Caption",       "purpose": "Move number, option tips, puzzle descriptions, in muted slate." },
+      "chip":     { "displayName": "Chip",          "purpose": "Mode chip. The difficulty pill uses 11px." },
+      "numeral":  { "displayName": "Numeral",       "purpose": "Board-won counts, with tabular figures." }
+    },
+    "shadows": [
+      { "name": "floating-layer",   "value": "0 12px 32px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06)", "purpose": "The toast and the rules dialog only." },
+      { "name": "selected-segment", "value": "0 1px 2px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.04)", "purpose": "The chosen option in a segmented control." },
+      { "name": "board-ring",       "value": "0 0 0 3px <mover colour>", "purpose": "The single playable small board, in the mover's colour. 2px on phones. Zero blur." },
+      { "name": "board-ring-open",  "value": "inset 0 0 0 2px <mover colour>", "purpose": "The whole big board when any open board may be played." },
+      { "name": "dialog-backdrop",  "value": "rgba(15, 23, 42, 0.45)", "purpose": "Backdrop behind the rules dialog." }
+    ],
+    "motion": [
+      { "name": "ease-pen",        "value": "cubic-bezier(.3, 0, .2, 1)", "purpose": "Marks drawing in like a pen stroke." },
+      { "name": "ease-arrive",     "value": "cubic-bezier(.16, 1, .3, 1)", "purpose": "Ring arrival, win line, end card, toast entrance." },
+      { "name": "state-change",    "value": "0.12s to 0.2s ease", "purpose": "Background, border, and ring colour changes." },
+      { "name": "mark-x",          "value": "120ms per stroke, second stroke at 100ms", "purpose": "A new X." },
+      { "name": "mark-o",          "value": "240ms", "purpose": "A new O, drawn clockwise from the top." },
+      { "name": "board-claim",     "value": "350ms fade, 340ms draw after 160ms", "purpose": "A claimed board's large mark." },
+      { "name": "ring-arrive",     "value": "260ms after 140ms", "purpose": "The play-here ring lands after the mark." },
+      { "name": "win-line",        "value": "640ms after 420ms", "purpose": "The line across the big board at game end." },
+      { "name": "boards-step-back","value": "420ms after 600ms, to 42% opacity", "purpose": "Boards off the winning line at game end." },
+      { "name": "end-card",        "value": "slot opens 320ms after 560ms; card fades up 6px over 380ms after 640ms", "purpose": "End-of-game card." },
+      { "name": "view-fade",       "value": "200ms ease opacity", "purpose": "Switching between menu, game, and puzzle views." },
+      { "name": "reduced-motion",  "value": "fade only, 160ms to 240ms, no movement", "purpose": "Every animation under prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "single-column", "value": "max-width 960px and portrait, or max-width 640px" },
+      { "name": "phone",         "value": "max-width 640px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Outlined default button for all secondary actions such as Undo, Restart, Menu, and How to play.",
+      "html": "<button class=\"ds-btn\">Restart</button>",
+      "css": ".ds-btn { font: 500 14px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; height: 36px; padding: 0 14px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease; } .ds-btn:hover { background: #f1f5f9; } .ds-btn:active { background: #e2e8f0; } .ds-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; } .ds-btn:disabled { color: #94a3b8; border-color: #e2e8f0; background: #fff; cursor: default; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one primary action per view: Start game, Play again, Next puzzle.",
+      "html": "<button class=\"ds-btn-primary\">Start game</button>",
+      "css": ".ds-btn-primary { font: 500 15px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; height: 44px; padding: 0 28px; border-radius: 6px; border: 1px solid #2563eb; background: #2563eb; color: #fff; cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease; } .ds-btn-primary:hover { background: #1d4ed8; border-color: #1d4ed8; } .ds-btn-primary:active { background: #1e40af; } .ds-btn-primary:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }"
+    },
+    {
+      "name": "Mode Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Names the current mode in the status card.",
+      "html": "<span class=\"ds-chip\">Directed · 2 players</span>",
+      "css": ".ds-chip { display: inline-block; font: 600 12px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #1d4ed8; background: #eff6ff; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }"
+    },
+    {
+      "name": "Status Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Flat hairline card that answers whose turn it is and why.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-row\"><span class=\"ds-card-chip\">Directed · 2 players</span><span class=\"ds-card-move\">Move 18</span></div><div class=\"ds-card-turn\"><svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.4\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"7\"/></svg><h2>O to move</h2></div><p class=\"ds-card-sub\">X played a top-right cell, so O plays in the <strong>top-right</strong> board</p></div>",
+      "css": ".ds-card { font: 14px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #0f172a; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px 20px; max-width: 340px; } .ds-card-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .ds-card-chip { font-size: 12px; font-weight: 600; color: #1d4ed8; background: #eff6ff; border-radius: 999px; padding: 4px 10px; } .ds-card-move { font-size: 12.5px; color: #64748b; font-variant-numeric: tabular-nums; } .ds-card-turn { display: flex; align-items: center; gap: 10px; margin-top: 16px; } .ds-card-turn h2 { margin: 0; font-size: 24px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.2; } .ds-card-sub { margin: 6px 0 0; color: #64748b; } .ds-card-sub strong { color: #0f172a; font-weight: 600; }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "custom",
+      "refersTo": "segmented-track",
+      "description": "Option picker in the menu: rules, AI difficulty, side.",
+      "html": "<div class=\"ds-seg\"><button>Easy</button><button class=\"on\">Medium</button><button>Hard</button></div>",
+      "css": ".ds-seg { display: flex; background: #f1f5f9; border-radius: 8px; padding: 3px; max-width: 300px; } .ds-seg button { flex: 1; font: 500 13px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; height: 32px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: #475569; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease; } .ds-seg button:hover { color: #0f172a; } .ds-seg button.on { background: #fff; color: #0f172a; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.04); } .ds-seg button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }"
+    },
+    {
+      "name": "Mode Option",
+      "kind": "custom",
+      "refersTo": "mode-option",
+      "description": "Radio row in the menu's mode list.",
+      "html": "<div class=\"ds-modes\"><button class=\"ds-mode selected\"><strong>Human vs Human</strong><span>Pass-and-play on one device.</span></button><button class=\"ds-mode\"><strong>Human vs AI</strong><span>Three difficulty levels.</span></button></div>",
+      "css": ".ds-modes { display: grid; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; max-width: 420px; } .ds-mode { font: 14px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #0f172a; text-align: left; background: #fff; border: 0; border-top: 1px solid #e2e8f0; padding: 14px 20px 14px 52px; position: relative; display: grid; gap: 2px; cursor: pointer; transition: background-color 0.15s ease; } .ds-mode:first-child { border-top: 0; } .ds-mode::before { content: ''; position: absolute; left: 20px; top: 16px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px #cbd5e1; transition: box-shadow 0.15s ease; } .ds-mode strong { font-size: 15px; font-weight: 600; } .ds-mode span { font-size: 13px; color: #64748b; } .ds-mode:hover { background: #f8fafc; } .ds-mode.selected { background: #eff6ff; } .ds-mode.selected::before { box-shadow: inset 0 0 0 5px #2563eb; } .ds-mode.selected span { color: #475569; } .ds-mode:focus-visible { outline: 2px solid #2563eb; outline-offset: -2px; }"
+    },
+    {
+      "name": "Small Board",
+      "kind": "custom",
+      "refersTo": "small-board",
+      "description": "Signature board tile showing the state language: ring in the mover's colour, last-move fill, and hover ghost.",
+      "html": "<div class=\"ds-boards\"><div class=\"ds-sb active\"><i class=\"ds-c o\"></i><i class=\"ds-c\"></i><i class=\"ds-c\"></i><i class=\"ds-c\"></i><i class=\"ds-c\"></i><i class=\"ds-c\"></i><i class=\"ds-c\"></i><i class=\"ds-c o\"></i><i class=\"ds-c\"></i></div><div class=\"ds-sb dest\"><i class=\"ds-c\"></i><i class=\"ds-c\"></i><i class=\"ds-c x last\"></i><i class=\"ds-c\"></i><i class=\"ds-c\"></i><i class=\"ds-c\"></i><i class=\"ds-c x\"></i><i class=\"ds-c\"></i><i class=\"ds-c\"></i></div></div>",
+      "css": ".ds-boards { display: flex; gap: 16px; padding: 8px; } .ds-sb { --turn: #dc2626; --turn-tint: #fef2f2; width: 150px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 7px; border-radius: 8px; background: #f1f5f9; position: relative; transition: background-color 0.2s ease, box-shadow 0.2s ease; } .ds-sb.active { background: var(--turn-tint); box-shadow: 0 0 0 3px var(--turn); } .ds-sb.dest .ds-c { background: #f8fafc; } .ds-sb.dest::after { content: ''; position: absolute; inset: -5px; border: 2px dashed #94a3b8; border-radius: 13px; pointer-events: none; } .ds-c { aspect-ratio: 1; background: #fff center / 60% no-repeat; border-radius: 4px; transition: background-color 0.12s ease; } .ds-c.x { background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f172a' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6L18 18M18 6L6 18'/%3E%3C/svg%3E\"); } .ds-c.o { background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23dc2626' stroke-width='2.4'%3E%3Ccircle cx='12' cy='12' r='7'/%3E%3C/svg%3E\"); } .ds-sb.dest .ds-c.x:not(.last) { opacity: 0.4; } .ds-c.last { background-color: #e2e8f0; } .ds-sb.active .ds-c:not(.x):not(.o):hover { background-color: #f8fafc; background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23dc2626' stroke-opacity='.3' stroke-width='2.4'%3E%3Ccircle cx='12' cy='12' r='7'/%3E%3C/svg%3E\"); cursor: pointer; }"
+    },
+    {
+      "name": "Toast",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "Dark floating message with one outlined action, such as undoing a restart.",
+      "html": "<div class=\"ds-toast\"><span>New game started.</span><button>Undo</button></div>",
+      "css": ".ds-toast { display: inline-flex; align-items: center; gap: 14px; padding: 8px 8px 8px 16px; border-radius: 10px; background: #0f172a; color: #fff; font: 13.5px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06); } .ds-toast button { font: 500 14px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; height: 32px; padding: 0 14px; border-radius: 6px; background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, 0.35); cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease; } .ds-toast button:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.6); } .ds-toast button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Category Standard, Played Straight",
+    "overview": "This system looks like the best puzzle and chess sites: a white page, a clean board, and a tidy panel beside it. The quality bar is NYT Games and Chess.com. The craft is in the restraint and in the precision of the board's state language, not in decoration. The page has no serif display type, no paper texture, no glow, and no ironic quirk.\n\nDensity is moderate. The board takes as much height as the screen allows (up to 640px square). A 340px panel sits to its right on desktop and below the status card on phones. Every surface is flat white or pale slate, divided by 1px hairlines. Colour is spent on meaning. Slate ink and red belong to the two players. One blue belongs to the interface.\n\nThe board tells the player what to do without words. One solid ring in the mover's colour means \"play here\". Open boards that cannot be played this turn step back. A dashed outline previews where a move sends the opponent. The last move is a quiet fill. Motion follows a pen. Marks draw in stroke by stroke, a claimed board's large mark draws in, the ring arrives after the mark, and a win line crosses the big board before the end card slides open.",
+    "keyCharacteristics": [
+      "Light only, on a white ground.",
+      "System UI type, with tabular numbers for counts.",
+      "Flat surfaces with 1px slate hairlines. Shadows only on floating layers.",
+      "Two player colours on the board, one blue for the interface.",
+      "A strict board state language: ring, step back, dashed preview, quiet fill.",
+      "Motion that draws marks like a pen and never blocks play."
+    ],
+    "rules": [
+      { "name": "The Two Inks Rule", "body": "The board carries only X ink (slate-ink) and O red (o-red), plus neutral slates. Interface blue never appears on the board. The one exception is the keyboard focus ring, which sits inside the focused cell.", "section": "colors" },
+      { "name": "The Mover's Colour Rule", "body": "The ring that marks where a player may move takes that player's colour: slate ink for X, red for O. Whose turn it is lives on the board, not only in the panel.", "section": "colors" },
+      { "name": "The Tint Contrast Rule", "body": "Grey text that sits on a tinted fill uses secondary slate, not muted slate, so it keeps 4.5:1 contrast.", "section": "colors" },
+      { "name": "The Native Type Rule", "body": "Use the system UI stack for everything. Do not load a web font, and do not add a serif display face.", "section": "typography" },
+      { "name": "The Sentence Case Rule", "body": "Headings, labels, and buttons are written in sentence case. The only text transform in the system capitalizes the difficulty pill's single word.", "section": "typography" },
+      { "name": "The Flat Page Rule", "body": "Cards, buttons, and boards have no shadow. Only floating layers (toast, dialog) cast one.", "section": "elevation" },
+      { "name": "The Zero Blur Rule", "body": "Rings on the board are solid spreads with no blur. Nothing on the board glows.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** keep the page light only, on a white ground.",
+      "**Do** keep interface blue for chips, primary buttons, links, selection, and focus, and nowhere else.",
+      "**Do** draw the board in slate ink for X and red for O, with slate neutrals for everything else.",
+      "**Do** mark \"play here\" with exactly one solid ring in the mover's colour: on the single playable small board, or around the whole big board when any open board is allowed.",
+      "**Do** let unplayable open boards step back with soft-slate cells and marks at 40%.",
+      "**Do** use a dashed faint-slate outline only to preview where a move sends the opponent.",
+      "**Do** show the last move as a quiet hairline fill, never as an outline.",
+      "**Do** use the system UI type stack and tabular numbers for counts.",
+      "**Do** keep cards flat with 1px hairlines, and keep shadows for the toast and dialog.",
+      "**Do** keep touch targets at 44px or taller on phones.",
+      "**Do** give every animation a reduced-motion version that fades without movement."
+    ],
+    "donts": [
+      "**Don't** put interface blue on the board, except the keyboard focus ring inside a cell.",
+      "**Don't** add a dark theme.",
+      "**Don't** use a serif display face, paper texture, glow, or ironic decoration.",
+      "**Don't** ring more than one place at a time to say \"play here\".",
+      "**Don't** use muted slate for text on a tinted fill. Use secondary slate.",
+      "**Don't** use faint slate for readable text.",
+      "**Don't** add blur to rings on the board.",
+      "**Don't** make players wait for an animation before they can play."
+    ]
+  }
+}

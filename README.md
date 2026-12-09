@@ -6,7 +6,7 @@ A single-file web implementation of Ultimate Tic-Tac-Toe — the nested version 
 
 ## Play
 
-Open `index.html` in any modern browser. No build step, no dependencies beyond two Google Fonts (Inter and Instrument Serif).
+Open `index.html` in any modern browser. There is no build step, and the page loads nothing from outside: it uses the system font.
 
 ## Features
 
@@ -21,7 +21,8 @@ Open `index.html` in any modern browser. No build step, no dependencies beyond t
   - Easy / Medium — find the single winning move
   - Hard — multi-move fork sequences (2–3 moves)
   - Expert — a four-move composition spanning two small boards
-- **Minimal, responsive design** — light theme, serif accents, works on phones
+- **Clear board states** — one ring in the mover's color marks where to play, boards you can't play step back, and pointing at a cell outlines the board it sends your opponent to
+- **Responsive design** — light theme, two columns on laptops, status above the board on phones
 
 ## Win conditions
 
@@ -36,6 +37,8 @@ If every small board is decided and no three-in-a-row was ever formed on the met
 ```
 .
 ├── index.html   # the whole game: HTML, CSS, JS, puzzles
+├── DESIGN.md    # the design system: colors, type, board states, motion
+├── PRODUCT.md   # who the game is for and what it should do
 └── README.md
 ```
 
