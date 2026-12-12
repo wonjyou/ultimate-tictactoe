@@ -6,7 +6,9 @@ A single-file web implementation of Ultimate Tic-Tac-Toe — the nested version 
 
 ## Play
 
-Open `index.html` in any modern browser. There is no build step, and the page loads nothing from outside: it uses the system font.
+**Play it online: [wonjyou.github.io/ultimate-tictactoe](https://wonjyou.github.io/ultimate-tictactoe/)**
+
+Or open `index.html` in any modern browser. There is no build step, and the page loads nothing from outside: it uses the system font.
 
 ## Features
 
