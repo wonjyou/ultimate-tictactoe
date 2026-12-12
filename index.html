@@ -173,7 +173,7 @@
   .mode-card h2 { font-size: 15px; font-weight: 600; }
   .mode-card p { color: var(--muted); font-size: 13px; line-height: 1.45; }
   /* Grey text on a tinted fill uses the darker slate, to keep 4.5:1 */
-  .mode-card.selected p, .puzzle-item.selected .pdesc { color: #475569; }
+  .mode-card.selected p { color: #475569; }
 
   .options-panel {
     display: grid;
@@ -566,34 +566,46 @@
   .puzzle-feedback.wrong   { background: #fef2f2; border: 1px solid #fecaca; color: var(--danger); }
   .puzzle-feedback.hint    { background: var(--surf); border: 1px solid var(--line); color: #334155; }
 
-  .puzzle-list { display: flex; flex-direction: column; gap: 6px; }
+  /* Puzzle picker: numbered tiles, a check inside each solved one */
+  .pz-list-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .pz-count { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .puzzle-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+    gap: 12px 10px;
+  }
   .puzzle-item {
     appearance: none;
     font: inherit;
     color: inherit;
-    text-align: left;
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    padding: 10px 12px;
+    background: none;
+    border: 0;
+    padding: 0;
     cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
   }
-  .puzzle-item:hover { background: var(--surf-2); border-color: var(--line-2); }
-  .puzzle-item.selected { background: var(--blue-tint); border-color: var(--blue); }
-  .puzzle-item .ptitle { font-weight: 600; font-size: 13.5px; display: flex; align-items: center; gap: 8px; }
-  .puzzle-item .ptitle > span:first-child { flex: 1; }
-  .puzzle-item.solved .ptitle > span:first-child::before {
-    content: '';
-    display: inline-block;
-    width: 14px; height: 14px;
-    margin-right: 6px;
-    vertical-align: -2px;
-    background: var(--success);
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E") center / contain no-repeat;
-            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  .pz-tile {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: var(--radius-sm);
+    background: var(--surf);
+    display: grid;
+    place-items: center;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
   }
-  .puzzle-item .pdesc { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .pz-tile svg { width: 50%; height: 50%; display: block; color: var(--success); }
+  .puzzle-item:hover .pz-tile { background: var(--line); }
+  .puzzle-item.selected .pz-tile { background: var(--blue-tint); box-shadow: inset 0 0 0 2px var(--blue); }
+  .pz-num { font-size: 12.5px; font-weight: 600; color: #475569; font-variant-numeric: tabular-nums; }
+  .puzzle-item.selected .pz-num { color: var(--blue-ink); }
+  /* Focus ring on the tile, where the eye is */
+  .puzzle-item:focus-visible { outline: none; }
+  .puzzle-item:focus-visible .pz-tile { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  /* The selected puzzle's facts, under its title */
+  .pmeta { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
   .diff-pill {
     font-size: 12px;
     font-weight: 600;
@@ -861,12 +873,16 @@
       <aside class="side" aria-label="Puzzle details">
         <div class="card puzzle-panel">
           <h2 id="pz-title">Choose a puzzle</h2>
+          <p class="pmeta" id="pz-meta" hidden></p>
           <p class="pprompt" id="pz-prompt">Each puzzle sets up a position where X can win the game with the right move. Find it.</p>
           <div class="puzzle-feedback" id="pz-feedback" aria-live="polite"></div>
         </div>
         <div class="card">
-          <h3 class="card-title">Puzzles</h3>
-          <div class="puzzle-list" id="puzzle-list"></div>
+          <div class="pz-list-head">
+            <h3 class="card-title" id="pz-list-title">Puzzles</h3>
+            <span class="pz-count" id="pz-count"></span>
+          </div>
+          <div class="puzzle-list" id="puzzle-list" role="group" aria-labelledby="pz-list-title"></div>
         </div>
       </aside>
     </div>
@@ -886,6 +902,8 @@
   <div class="modal">
     <button class="btn modal-close" id="help-close">Close</button>
     <h2 id="help-title">How to play</h2>
+
+    <p style="margin: 12px 0 4px; color: var(--muted);">New to the game? <a href="tutorial.html" style="color: var(--blue-ink); font-weight: 500;">Watch the animated walkthrough →</a></p>
 
     <h3>The board</h3>
     <p>The big board is a 3×3 grid of nine small tic-tac-toe boards. Each small board is its own game. When you win a small board, you claim its square on the big board.</p>
@@ -2014,26 +2032,31 @@ function enterPuzzleView() {
   else renderPuzzle();
 }
 
+const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+
+// A puzzle's facts for the panel and the tile's spoken name
+function puzzleFacts(p) {
+  const moves = p.steps ? p.steps.length : 1;
+  return `${moves === 1 ? '1 move' : moves + ' moves'} · ${p.rules === 'free' ? 'Free Play' : 'Directed'}`;
+}
+
 function renderPuzzleList() {
   const list = $('#puzzle-list');
   list.innerHTML = '';
-  PUZZLES.forEach(p => {
+  PUZZLES.forEach((p, i) => {
     const el = document.createElement('button');
     el.className = 'puzzle-item';
-    if (UI.puzzle.current && UI.puzzle.current.id === p.id) el.classList.add('selected');
-    if (UI.puzzle.solved.has(p.id)) el.classList.add('solved');
-    const moveCount = p.steps ? p.steps.length : 1;
-    const moveLabel = moveCount > 1 ? `${moveCount} moves` : '1 move';
-    el.innerHTML = `
-      <div class="ptitle">
-        <span>${p.title}</span>
-        <span class="diff-pill diff-${p.difficulty}">${p.difficulty}</span>
-      </div>
-      <div class="pdesc">${moveLabel} · ${p.rules === 'free' ? 'Free Play' : 'Directed'}</div>
-    `;
+    const current = UI.puzzle.current && UI.puzzle.current.id === p.id;
+    const solved = UI.puzzle.solved.has(p.id);
+    if (current) { el.classList.add('selected'); el.setAttribute('aria-current', 'true'); }
+    if (solved) el.classList.add('solved');
+    el.title = p.title;
+    el.setAttribute('aria-label', `Puzzle ${i + 1}: ${p.title}, ${p.difficulty}${solved ? ', solved' : ''}`);
+    el.innerHTML = `<span class="pz-tile">${solved ? CHECK_SVG : ''}</span><span class="pz-num">${i + 1}</span>`;
     el.addEventListener('click', () => loadPuzzle(p.id));
     list.appendChild(el);
   });
+  $('#pz-count').textContent = `${UI.puzzle.solved.size} of ${PUZZLES.length} solved`;
 }
 
 function loadPuzzle(id) {
@@ -2045,7 +2068,10 @@ function loadPuzzle(id) {
   UI.puzzle.stepIndex = 0;
   UI.puzzle.failed = false;
   UI.puzzle.oPending = false;
-  $('#pz-title').textContent = p.title;
+  $('#pz-title').textContent = `${PUZZLES.indexOf(p) + 1}. ${p.title}`;
+  const meta = $('#pz-meta');
+  meta.innerHTML = `<span class="diff-pill">${p.difficulty}</span><span>${puzzleFacts(p)}</span>`;
+  meta.hidden = false;
   $('#pz-prompt').textContent = p.prompt;
   $('#pz-feedback').className = 'puzzle-feedback';
   $('#pz-feedback').textContent = '';

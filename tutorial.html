@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How to play — Ultimate Tic-Tac-Toe</title>
+<style>
+  :root {
+    --bg:        #ffffff;
+    --ink:       #0f172a;
+    --muted:     #64748b;
+    --faint:     #94a3b8;
+    --line:      #e2e8f0;
+    --line-2:    #cbd5e1;
+    --surf:      #f1f5f9;
+    --surf-2:    #f8fafc;
+    --blue:      #2563eb;
+    --blue-ink:  #1d4ed8;
+    --blue-tint: #eff6ff;
+
+    --x: #0f172a;
+    --o: #dc2626;
+    --x-tint: #e2e8f0;
+    --o-tint: #fef2f2;
+
+    --radius:    10px;
+    --radius-sm: 8px;
+
+    --board-size: clamp(260px, calc(100dvh - 260px), 520px);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  h1, h2, h3, p { margin: 0; }
+  ::selection { background: #dbeafe; color: var(--ink); }
+
+  /* ===== Top bar ===== */
+  .topbar { height: 56px; border-bottom: 1px solid var(--line); }
+  .topbar-in {
+    max-width: 960px;
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .logo-mark { width: 20px; height: 20px; flex: none; color: var(--ink); }
+  .logo-sub { color: var(--muted); font-weight: 400; font-size: 13px; }
+
+  .btn {
+    appearance: none;
+    font: inherit;
+    font-weight: 500;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 6px;
+    border: 1px solid var(--line-2);
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .btn:hover { background: var(--surf); }
+  .btn:active { background: var(--line); }
+  .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-primary:hover { background: var(--blue-ink); border-color: var(--blue-ink); }
+  .btn-primary:active { background: #1e40af; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  /* ===== Layout ===== */
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 36px 24px 56px;
+    display: grid;
+    grid-template-columns: var(--board-size) 1fr;
+    gap: 48px;
+    align-items: start;
+  }
+
+  /* ===== Board ===== */
+  .board {
+    width: var(--board-size);
+    height: var(--board-size);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .sbox {
+    background: var(--surf);
+    border-radius: 8px;
+    padding: 7px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    position: relative;
+    box-shadow: 0 0 0 0 transparent;
+    transition:
+      box-shadow 0.26s cubic-bezier(.16, 1, .3, 1) 0.14s,
+      background-color 0.2s ease;
+  }
+  .sbox.x-turn { background: var(--x-tint); }
+  .sbox.o-turn { background: var(--o-tint); }
+  .sbox.ring-x { box-shadow: 0 0 0 3px var(--x); }
+  .sbox.ring-o { box-shadow: 0 0 0 3px var(--o); }
+  .sbox.dest::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border: 2px dashed var(--faint);
+    border-radius: 12px;
+    pointer-events: none;
+    animation: destFade 0.28s ease-out;
+  }
+  @keyframes destFade {
+    from { opacity: 0; transform: scale(0.985); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  .sbox.step-back .cell { background: var(--surf-2); }
+  .sbox.step-back .mark { opacity: 0.4; }
+  .sbox.step-back .cell.last-move .mark { opacity: 1; }
+
+  .cell {
+    background: #fff;
+    border-radius: 4px;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease;
+  }
+  .cell.last-move { background: var(--line); }
+
+  .mark {
+    width: 72%;
+    height: 72%;
+    overflow: visible;
+  }
+  .mark path, .mark circle {
+    fill: none;
+    stroke-linecap: round;
+    stroke-width: 2.4;
+  }
+  .mark-x path { stroke: var(--x); }
+  .mark-o circle { stroke: var(--o); }
+
+  .mark-x .s1 {
+    stroke-dasharray: 20;
+    stroke-dashoffset: 20;
+    animation: draw 0.12s cubic-bezier(.3, 0, .2, 1) forwards;
+  }
+  .mark-x .s2 {
+    stroke-dasharray: 20;
+    stroke-dashoffset: 20;
+    animation: draw 0.12s cubic-bezier(.3, 0, .2, 1) 0.1s forwards;
+  }
+  .mark-o circle {
+    stroke-dasharray: 50;
+    stroke-dashoffset: 50;
+    animation: draw 0.24s cubic-bezier(.3, 0, .2, 1) forwards;
+  }
+  .mark.instant .s1,
+  .mark.instant .s2,
+  .mark.instant circle {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  /* ===== Story panel ===== */
+  .story { padding-top: 4px; }
+  .step-counter {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .caption {
+    font-size: 22px;
+    line-height: 1.22;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    margin-bottom: 12px;
+    min-height: 54px;
+    color: var(--ink);
+  }
+  .caption-sub {
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--muted);
+    min-height: 72px;
+  }
+
+  .dots {
+    display: flex;
+    gap: 6px;
+    margin-top: 28px;
+  }
+  .dots button {
+    appearance: none;
+    border: 0;
+    background: var(--line);
+    width: 28px;
+    height: 4px;
+    border-radius: 2px;
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 0.2s ease;
+  }
+  .dots button:hover { background: var(--line-2); }
+  .dots button.active { background: var(--blue); }
+
+  .controls {
+    display: flex;
+    gap: 8px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 760px) {
+    :root { --board-size: min(100%, 420px); }
+    main {
+      grid-template-columns: 1fr;
+      gap: 24px;
+      padding: 20px 16px 48px;
+    }
+    .board {
+      margin: 0 auto;
+      gap: 6px;
+    }
+    .sbox { padding: 4px; gap: 2px; border-radius: 6px; }
+    .cell { border-radius: 3px; }
+    .sbox.ring-x { box-shadow: 0 0 0 2px var(--x); }
+    .sbox.ring-o { box-shadow: 0 0 0 2px var(--o); }
+    .story { padding-top: 0; }
+    .caption { font-size: 19px; min-height: 48px; }
+    .caption-sub { font-size: 14px; min-height: 62px; }
+    .btn { min-height: 44px; }
+  }
+  @media (max-width: 640px) {
+    .topbar { height: 52px; }
+    .topbar-in { padding: 0 12px; }
+    .logo-sub { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mark-x .s1, .mark-x .s2, .mark-o circle {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+    .sbox.dest::before { animation: none; }
+    .sbox { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a href="index.html" class="brand">
+      <svg class="logo-mark" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor">
+        <rect x="0" y="0" width="6" height="6" rx="1"/>
+        <rect x="7" y="0" width="6" height="6" rx="1" opacity=".18"/>
+        <rect x="14" y="0" width="6" height="6" rx="1" opacity=".18"/>
+        <rect x="0" y="7" width="6" height="6" rx="1" opacity=".18"/>
+        <rect x="7" y="7" width="6" height="6" rx="1"/>
+        <rect x="14" y="7" width="6" height="6" rx="1" opacity=".18"/>
+        <rect x="0" y="14" width="6" height="6" rx="1" opacity=".18"/>
+        <rect x="7" y="14" width="6" height="6" rx="1" opacity=".18"/>
+        <rect x="14" y="14" width="6" height="6" rx="1"/>
+      </svg>
+      <span>Ultimate Tic-Tac-Toe <span class="logo-sub">· how to play</span></span>
+    </a>
+    <a href="index.html" class="btn">Back</a>
+  </div>
+</header>
+
+<main>
+  <div class="board" id="board" aria-hidden="true"></div>
+
+  <section class="story" aria-live="polite">
+    <div class="step-counter" id="step-counter">Step 1 of 8</div>
+    <h1 class="caption" id="caption">Nine small boards, one big board.</h1>
+    <p class="caption-sub" id="caption-sub">Win a small board to claim its square on the big board. Win three squares in a row on the big board to win the game.</p>
+
+    <div class="dots" id="dots"></div>
+
+    <div class="controls">
+      <button class="btn" id="replay" type="button">Replay</button>
+      <a class="btn btn-primary" href="index.html">Play the game →</a>
+    </div>
+  </section>
+</main>
+
+<script>
+  // ========== Build board ==========
+  const boardEl = document.getElementById('board');
+  const sboxes = [];
+  const cells = [];
+  for (let b = 0; b < 9; b++) {
+    const sbox = document.createElement('div');
+    sbox.className = 'sbox';
+    const row = [];
+    for (let c = 0; c < 9; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      sbox.appendChild(cell);
+      row.push(cell);
+    }
+    boardEl.appendChild(sbox);
+    sboxes.push(sbox);
+    cells.push(row);
+  }
+
+  function makeMark(player, instant) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', 'mark mark-' + player + (instant ? ' instant' : ''));
+    svg.setAttribute('viewBox', '0 0 24 24');
+    if (player === 'x') {
+      const s1 = document.createElementNS(ns, 'path');
+      s1.setAttribute('class', 's1');
+      s1.setAttribute('d', 'M6 6 L18 18');
+      const s2 = document.createElementNS(ns, 'path');
+      s2.setAttribute('class', 's2');
+      s2.setAttribute('d', 'M18 6 L6 18');
+      svg.appendChild(s1); svg.appendChild(s2);
+    } else {
+      const circle = document.createElementNS(ns, 'circle');
+      circle.setAttribute('cx', '12');
+      circle.setAttribute('cy', '12');
+      circle.setAttribute('r', '7');
+      svg.appendChild(circle);
+    }
+    return svg;
+  }
+
+  // ========== Render state ==========
+  function render(state, drawIn) {
+    for (let b = 0; b < 9; b++) {
+      const sbox = sboxes[b];
+      sbox.className = 'sbox';
+      if (state.activeBoard !== null && state.activePlayer) {
+        if (state.activeBoard === b) {
+          sbox.classList.add('ring-' + state.activePlayer, state.activePlayer + '-turn');
+        } else {
+          sbox.classList.add('step-back');
+        }
+      }
+      if (state.destBoard === b) {
+        sbox.classList.add('dest');
+      }
+      for (let c = 0; c < 9; c++) {
+        cells[b][c].innerHTML = '';
+        cells[b][c].classList.remove('last-move');
+      }
+    }
+
+    for (const m of state.marks) {
+      const key = m.b + '-' + m.c;
+      const animate = drawIn.has(key);
+      const cell = cells[m.b][m.c];
+      cell.appendChild(makeMark(m.player, !animate));
+    }
+
+    if (state.lastMove) {
+      cells[state.lastMove.b][state.lastMove.c].classList.add('last-move');
+    }
+  }
+
+  // ========== Beats ==========
+  const X_CENTER = {b: 4, c: 4, player: 'x'};
+  const O_TOPRIGHT = {b: 4, c: 2, player: 'o'};
+  const X_BOTLEFT = {b: 2, c: 6, player: 'x'};
+
+  const beats = [
+    {
+      caption: 'Nine small boards, one big board.',
+      sub: 'Win a small board to claim its square on the big board. Win three squares in a row on the big board to win the game.',
+      state: { marks: [], activeBoard: null, activePlayer: null, destBoard: null, lastMove: null },
+      drawIn: [],
+    },
+    {
+      caption: 'X goes first, anywhere.',
+      sub: 'The first move is open. X plays the center cell of the center board.',
+      state: { marks: [X_CENTER], activeBoard: null, activePlayer: null, destBoard: null, lastMove: {b:4, c:4} },
+      drawIn: ['4-4'],
+    },
+    {
+      caption: "Your move's cell decides your opponent's board.",
+      sub: 'Center cell → center board. O must play in the board matching the cell X just picked.',
+      state: { marks: [X_CENTER], activeBoard: 4, activePlayer: 'o', destBoard: 4, lastMove: {b:4, c:4} },
+      drawIn: [],
+    },
+    {
+      caption: 'O plays the top-right cell.',
+      sub: 'Where O plays inside the center board decides where X plays next.',
+      state: { marks: [X_CENTER, O_TOPRIGHT], activeBoard: 4, activePlayer: 'o', destBoard: null, lastMove: {b:4, c:2} },
+      drawIn: ['4-2'],
+    },
+    {
+      caption: 'Top-right cell → top-right board.',
+      sub: 'X is sent to the top-right small board. Every other board steps back.',
+      state: { marks: [X_CENTER, O_TOPRIGHT], activeBoard: 2, activePlayer: 'x', destBoard: null, lastMove: {b:4, c:2} },
+      drawIn: [],
+    },
+    {
+      caption: 'X plays the bottom-left cell.',
+      sub: 'The cell X picks inside the top-right board decides where O plays next.',
+      state: { marks: [X_CENTER, O_TOPRIGHT, X_BOTLEFT], activeBoard: 2, activePlayer: 'x', destBoard: null, lastMove: {b:2, c:6} },
+      drawIn: ['2-6'],
+    },
+    {
+      caption: 'Bottom-left cell → bottom-left board.',
+      sub: "Now it's O's turn there.",
+      state: { marks: [X_CENTER, O_TOPRIGHT, X_BOTLEFT], activeBoard: 6, activePlayer: 'o', destBoard: null, lastMove: {b:2, c:6} },
+      drawIn: [],
+    },
+    {
+      caption: "That's directed play.",
+      sub: "Every move picks the opponent's next board. If the sent-to board is already won or full, your opponent plays in any open board instead.",
+      state: { marks: [X_CENTER, O_TOPRIGHT, X_BOTLEFT], activeBoard: 6, activePlayer: 'o', destBoard: null, lastMove: {b:2, c:6} },
+      drawIn: [],
+    },
+  ];
+
+  // ========== Playback ==========
+  const BEAT_MS = 3400;
+  let currentBeat = 0;
+  let timer = null;
+
+  function runBeat(i) {
+    currentBeat = i;
+    const beat = beats[i];
+    document.getElementById('step-counter').textContent = 'Step ' + (i + 1) + ' of ' + beats.length;
+    document.getElementById('caption').textContent = beat.caption;
+    document.getElementById('caption-sub').textContent = beat.sub;
+    render(beat.state, new Set(beat.drawIn));
+    updateDots();
+  }
+
+  function advance() {
+    if (currentBeat >= beats.length - 1) {
+      clearInterval(timer);
+      timer = null;
+      return;
+    }
+    runBeat(currentBeat + 1);
+  }
+
+  function start() {
+    if (timer) clearInterval(timer);
+    runBeat(0);
+    timer = setInterval(advance, BEAT_MS);
+  }
+
+  function goTo(i) {
+    if (timer) { clearInterval(timer); timer = null; }
+    runBeat(i);
+  }
+
+  // Dots
+  const dotsEl = document.getElementById('dots');
+  beats.forEach((_, i) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.setAttribute('aria-label', 'Step ' + (i + 1));
+    dot.addEventListener('click', () => goTo(i));
+    dotsEl.appendChild(dot);
+  });
+  function updateDots() {
+    for (let i = 0; i < dotsEl.children.length; i++) {
+      dotsEl.children[i].classList.toggle('active', i === currentBeat);
+    }
+  }
+
+  document.getElementById('replay').addEventListener('click', start);
+
+  // Pause auto-advance when the tab is hidden; resume on return.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (timer) { clearInterval(timer); timer = null; }
+    } else if (!timer && currentBeat < beats.length - 1) {
+      timer = setInterval(advance, BEAT_MS);
+    }
+  });
+
+  start();
+</script>
+
+</body>
+</html>
